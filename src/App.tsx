@@ -5,6 +5,7 @@ import "./portfolio.css";
 const clamp = (n: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
 const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fine = () => matchMedia("(hover: hover) and (pointer: fine)").matches && !reduce();
+const formEndpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT;
 const person = { full: "Khalid [Surname]", email: "[YOUR EMAIL]", cv: "[CV FILE]", github: "[GITHUB LINK]", linkedin: "[LINKEDIN LINK]", photo: "[YOUR PHOTO]" };
 const beats = [
   { name: "Look", at: .40, copy: "Step back until I can see the whole problem, not just the symptom you came in with." },
@@ -142,7 +143,7 @@ export default function App() {
   const [chapter, setChapter] = useState(0), [beat, setBeat] = useState(0);
   const [ready, setReady] = useState(false), [staticMode, setStaticMode] = useState(reduce);
   const [story, setStory] = useState<{ project: Project; source: HTMLElement } | null>(null);
-  const [formStatus, setFormStatus] = useState<"idle" | "success" | "error">("idle");
+  const [formStatus, setFormStatus] = useState<"idle" | "sending" | "success" | "error" | "unconfigured">("idle");
   const [theme, setTheme] = useState(() => {
     try { const saved = localStorage.getItem("khalid-theme"); if (saved === "dark" || saved === "light") return saved; } catch { /* Session-only fallback */ }
     return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
@@ -248,7 +249,7 @@ export default function App() {
     if (drag.current?.id === e.pointerId) drag.current = null;
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
   };
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget, data = new FormData(form);
     if (!form.checkValidity() || !String(data.get("name")).trim() || !String(data.get("message")).trim()) {
@@ -256,8 +257,15 @@ export default function App() {
       (form.querySelector<HTMLElement>(":invalid") ?? form.querySelector<HTMLElement>(!String(data.get("name")).trim() ? "[name=name]" : "[name=message]"))?.focus();
       return;
     }
-    // TODO: Nothing is sent yet. POST the FormData to a configured endpoint (e.g. Formspree) here and use its response to set the status.
-    setFormStatus("success"); form.reset();
+    if (!formEndpoint) { setFormStatus("unconfigured"); return; }
+    setFormStatus("sending");
+    try {
+      const response = await fetch(formEndpoint, { method: "POST", body: data, headers: { Accept: "application/json" } });
+      if (!response.ok) throw new Error("Form submission failed");
+      setFormStatus("success"); form.reset();
+    } catch {
+      setFormStatus("error");
+    }
   };
   return <>
     <header className="topbar">
@@ -326,12 +334,12 @@ export default function App() {
       <Glow id="contact">
         <div className="shell section-block contact-layout">
           <div><p className="label">Your turn</p><h2 className="display section-title">Got a tangled one?<br />Show <em>me.</em></h2><p className="mb-2 body-copy">Start a conversation with Khalid.</p><Resource value={person.email} email>{person.email}</Resource><div className="mt-3 flex flex-wrap gap-x-5 gap-y-2"><Resource value={person.cv} download className="btn secondary">Download CV ↓</Resource><Resource value={person.github}>GitHub ↗</Resource><Resource value={person.linkedin}>LinkedIn ↗</Resource></div></div>
-          <form onSubmit={submit} noValidate className="contact-form" onInput={() => { if (formStatus !== "idle") setFormStatus("idle"); }}>
+          <form onSubmit={submit} noValidate className="contact-form" aria-busy={formStatus === "sending"} onInput={() => { if (formStatus !== "idle" && formStatus !== "sending") setFormStatus("idle"); }}>
             <label><span className="label">Your name</span><input required name="name" autoComplete="name" placeholder="[NAME]" /></label>
             <label><span className="label">Your email</span><input required type="email" name="email" autoComplete="email" placeholder="[EMAIL@ADDRESS.COM]" /></label>
             <label><span className="label">What’s tangled?</span><textarea required name="message" placeholder="[TELL ME ABOUT THE PROBLEM]" rows={3} /></label>
-            <button type="submit" className="btn primary" {...magnetic}>Send it my way <span aria-hidden="true">↗</span></button>
-            <p className="form-status" role="status" aria-live="polite">{formStatus === "success" ? "Got it. I’ll look at it from a few angles. (Preview only; nothing was sent.)" : formStatus === "error" ? "That one slipped loose. Check the fields and try again." : "Preview form — no messages are sent."}</p>
+            <button type="submit" className="btn primary" disabled={formStatus === "sending"} {...magnetic}>{formStatus === "sending" ? "Sending…" : "Send it my way"} <span aria-hidden="true">↗</span></button>
+            <p className="form-status" role="status" aria-live="polite">{formStatus === "success" ? "Thanks, your message has been sent. I’ll be in touch." : formStatus === "error" ? "Your message couldn’t be sent. Please try again later." : formStatus === "unconfigured" ? "The contact form isn’t configured yet, so your message wasn’t sent." : formStatus === "sending" ? "Sending your message…" : formEndpoint ? "Your message will be sent securely." : "The contact form isn’t configured yet."}</p>
           </form>
         </div>
       </Glow>
