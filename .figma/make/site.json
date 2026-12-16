@@ -1,0 +1,10 @@
+{
+  "description": "An interactive developer portfolio that reveals the thinking behind each project, showcases case studies, and invites visitors to start a conversation.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#F4EFE4"/>
+  <rect x="640" y="62" width="500" height="500" fill="none" stroke="#17140F" opacity=".22"/>
+  <g stroke="#2432F0" fill="none" transform="translate(890 312)">
+    <circle r="72"/><circle r="87"/><circle r="102"/><circle r="117"/><circle r="132"/><circle r="147"/><circle r="162"/><circle r="177"/><circle r="192"/><circle r="4" fill="#2432F0"/>
+  </g>
+  <g fill="#17140F" font-family="Georgia, serif">
+    <text x="60" y="130" font-size="30">Khalid [Surname] / Portfolio</text>
+    <text x="60" y="270" font-size="86">Same problem.</text>
+    <text x="60" y="370" font-size="86" font-style="italic" fill="#2432F0">Different angle.</text>
+    <text x="60" y="520" font-size="27">Full-stack developer</text>
+  </g>
+</svg>
