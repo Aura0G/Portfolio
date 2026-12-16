@@ -70,7 +70,7 @@ function Poster() {
     q.addEventListener("change", sync);
     return () => q.removeEventListener("change", sync);
   }, []);
-  const count = mobile ? 20 : 40;
+  const count = mobile ? 8 : 14;
   const curves = useMemo(() => Array.from({ length: count }, (_, i) => {
     const phase = i * .39;
     return Array.from({ length: 110 }, (_, n) => {
@@ -82,7 +82,7 @@ function Poster() {
     }).join(" ");
   }), [count]);
   return <svg className="stage-poster" viewBox="0 0 460 510" aria-hidden="true" fill="none">
-    <g className="poster-tangle" stroke="currentColor">{curves.map((d, i) => <path key={i} d={d} opacity={.37 + (i % 5) * .11} />)}</g>
+    <g className="poster-tangle" stroke="currentColor" strokeWidth="1.25" vectorEffect="non-scaling-stroke">{curves.map((d, i) => <path key={i} d={d} opacity={.25 + (i % 5) * .1125} />)}</g>
     <g className="poster-rings" stroke="var(--accent)">{Array.from({ length: mobile ? 12 : 24 }, (_, i) => <circle key={i} cx="230" cy="255" r={64 + (97 / (mobile ? 11 : 23)) * i} />)}<circle cx="230" cy="255" r="4" fill="var(--accent)" /></g>
   </svg>;
 }
@@ -124,7 +124,7 @@ function ProjectCard({ project, open }: { project: Project; open: (e: MouseEvent
     el.style.setProperty("--rx", `${(0.5 - (e.clientY - r.top) / r.height) * 8}deg`);
     el.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - 0.5) * 8}deg`);
   }} onPointerLeave={e => { e.currentTarget.style.removeProperty("--rx"); e.currentTarget.style.removeProperty("--ry"); }}>
-    <div className="project-image"><div className="project-ring" data-number={project.no} /><span className="label">{project.image}</span><span className="label absolute right-4 top-4">FIG. {project.no}</span></div>
+    <div className="project-image"><div className="project-ring" data-number={project.no} /><span className="label">{project.image}</span></div>
     <div className="flex flex-wrap justify-between gap-x-4 gap-y-1"><span className="label">{project.tag}</span><span className="label">{project.year}</span></div>
     <h3 className="mt-3 text-2xl font-extrabold">{project.title}</h3>
     <p className="mt-2">The problem looked like {project.problemLooksLike}.<br />It was really {project.itWasReally}.</p>
@@ -279,10 +279,6 @@ export default function App() {
     <main>
       <div id="top" tabIndex={-1} className="narrative" ref={narrative}>
         <div className={`stage ${ready && !staticMode ? "webgl-ready" : ""}`} ref={stage} data-chapter={Math.min(chapter, 2)}>
-          <div className="stage-grid" aria-hidden="true" />
-          <div className="instrument shell" aria-hidden="true">
-            <div className="instrument-frame"><span className="cross tl">+</span><span className="cross tr">+</span><span className="cross bl">+</span><span className="cross br">+</span><div className="instrument-top label"><span>FIG. 0{Math.min(chapter, 2) + 1}</span><span>Perspective study</span></div><div className="axis axis-x"/><div className="axis axis-y"/><div className="instrument-bottom label"><span>{chapter === 2 && beat === 2 ? "State: Resolved" : "State: In motion"}</span><span>XYZ / 01</span></div></div>
-          </div>
           <Poster />
           <canvas ref={canvas} className="stage-canvas" tabIndex={chapter === 0 && ready && !staticMode ? 0 : -1} aria-label="Interactive spiral staircase. Drag or use arrow keys to orbit."
             onPointerDown={e => { if (!ready || staticMode || input.current.progress >= .15 || e.button !== 0 || drag.current) return; e.currentTarget.setPointerCapture(e.pointerId); drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY }; }}
@@ -297,12 +293,13 @@ export default function App() {
           <section className={`shell scene hero ${chapter === 0 ? "active" : ""}`} inert={!staticMode && chapter !== 0} aria-label="Introduction">
             <div className="hero-copy">
               <div className="label hero-label"><span className="eyebrow-index">00</span><span>{person.full} / Portfolio</span></div>
+              <div className="hero-greeting"><figure className="hero-portrait">{isPlaceholder(person.photo) ? <span className="hero-portrait-placeholder">{person.photo}</span> : <img src={person.photo} alt="Khalid" />}</figure><p>Hi, I'm Khalid.</p></div>
               <h1 className="display"><span>Same</span><span>problem.</span><span>Different</span><span><em>angle.</em></span></h1>
               <p className="hero-deck"><strong>Full-stack developer.</strong> I turn messy problems into simple products.</p>
               <div className="flex flex-wrap gap-2.5"><a href="#work" onClick={nav("work")} className="btn primary" {...magnetic}>View my work <span aria-hidden="true">↗</span></a><button className="btn secondary" {...magnetic} onClick={() => preview(true)}>Find the angle <span aria-hidden="true">↻</span></button></div>
               <div className="hero-utility"><button className="underline-link" onClick={() => to("work")}>Skip the intro <span aria-hidden="true">↓</span></button><span ref={message} aria-live="polite" className="angle-message" /></div>
             </div>
-            <div className="hero-foot label" aria-hidden="true"><span><b>01—06</b> / A change in perspective</span><span ref={readout}>X 0° / Y 0°</span><span>Scroll to explore ↓</span></div>
+            <div className="hero-foot label" aria-hidden="true"><span ref={readout}>X 0° / Y 0°</span></div>
           </section>
           <section id="why" className={`shell scene why ${chapter === 1 ? "active" : ""}`} inert={!staticMode && chapter !== 1}>
             <div className="paper-copy"><p className="label">01 / Why</p><h2 className="display">Most problems aren’t hard. They’re just seen from the <em>wrong side.</em></h2><p>I don't think problems are hard so much as badly framed. Change where you stand and the solution gets simpler, faster, and cheaper to build.</p></div>

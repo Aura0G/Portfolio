@@ -1,4 +1,8 @@
 # figma-make-app
+# Khalid portfolio (React + Vite + Three.js)
+Run locally with `npm run dev` (port 8443). Build check: `npm run build`.
+Design tokens live in src/index.css: cream #F4EFE4, ink #17140F, cobalt #2432F0 (dark theme variants exist).
+Rules: one change at a time, show the diff first, run the build, then suggest a commit message. Never commit secrets or .env. Keep all personal facts [BRACKETED] until I supply them. Mobile (390px) must work for every change.
 
 React + Vite + Tailwind CSS project running inside Figma Make.
 
@@ -43,3 +47,4 @@ Tailwind emits utility classes in `@layer utilities`, and CSS outside any cascad
 - Use double quotes for strings containing apostrophes (`"We're here to help"`), or escape them in single-quoted strings. An unescaped apostrophe in a single-quoted string breaks the build.
 - Ensure JSX tags are closed and braces are balanced.
 - Export components as default exports.
+ After every completed step: run `npm run build`. If it passes, run `git add -A`, commit with a clear conventional message (feat:, fix:, style:, chore:), and `git push -u origin refine/round-2`. If the build fails, fix it first and do not commit. Never push to main. Never force-push. Never commit .env or secrets. After pushing, print the commit hash and a one-line summary.
