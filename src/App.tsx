@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent, type ReactNode } from "react";
 import type { StageInput } from "./staircase";
 import "./portfolio.css";
 
@@ -6,7 +6,7 @@ const clamp = (n: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
 const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fine = () => matchMedia("(hover: hover) and (pointer: fine)").matches && !reduce();
 const formEndpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT;
-const person = { full: "Khalid [Surname]", email: "[YOUR EMAIL]", cv: "[CV FILE]", github: "[GITHUB LINK]", linkedin: "[LINKEDIN LINK]", photo: "[YOUR PHOTO]" };
+const person = { full: "Khalid Ahmmed" };
 const beats = [
   { name: "Look", at: .40, copy: "Step back until I can see the whole problem, not just the symptom you came in with." },
   { name: "Turn", at: .50, copy: "Move around it. Question what everyone assumed. Find the angle where the mess lines up." },
@@ -17,15 +17,6 @@ const process = [
   ["Reframe", "We find the angle and agree on what solved means."],
   ["Make", "I build it end to end and explain every decision."],
 ];
-const projects = ["[PRODUCT / ENGINEERING]", "[PLATFORM / SYSTEMS]", "[EXPERIMENT / TOOL]"].map((tag, i) => ({
-  no: `0${i + 1}`, title: "[PROJECT TITLE]", tag, year: "[YEAR]", image: "[PROJECT IMAGE]",
-  context: { role: "[ROLE]", timeline: "[TIMELINE]", team: "[SOLO OR TEAM]" },
-  problemLooksLike: "[X]", itWasReally: "[Y]", myAngle: "[MY ANGLE]", whatIBuilt: "[WHAT I BUILT]",
-  result: "[RESULT / METRIC]", stack: "[STACK]", liveLink: "[LIVE LINK]", codeLink: "[CODE LINK]",
-  builtDuringCourse: i === 2 ? "[COURSE NAME]" : undefined,
-}));
-type Project = typeof projects[number];
-const isPlaceholder = (value: string) => value.startsWith("[");
 const move = (e: PointerEvent<HTMLElement>) => {
   if (!fine() || e.pointerType !== "mouse") return;
   const el = e.currentTarget, box = el.getBoundingClientRect();
@@ -36,12 +27,6 @@ const resetMove = (e: PointerEvent<HTMLElement>) => {
   e.currentTarget.style.removeProperty("--mx"); e.currentTarget.style.removeProperty("--my");
 };
 const magnetic = { onPointerMove: move, onPointerLeave: resetMove };
-
-function Resource({ value, children, download, email, className = "" }: { value: string; children: ReactNode; download?: boolean; email?: boolean; className?: string }) {
-  return isPlaceholder(value)
-    ? <span className={`resource ${className}`} aria-disabled="true" title="Placeholder — not yet available">{children}{children !== value && <small>{value}</small>}</span>
-    : <a className={`resource underline-link ${className}`} {...magnetic} href={email ? `mailto:${value}` : value} download={download}>{children}</a>;
-}
 
 function Glow({ className = "", children, id }: { className?: string; children: ReactNode; id?: string }) {
   const ref = useRef<HTMLElement>(null);
@@ -88,61 +73,15 @@ function Poster() {
   </svg>;
 }
 
-function Story({ project, source, close }: { project: Project; source: HTMLElement; close: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    const previous = document.body.style.overflow;
-    const rect = source.closest("article")?.getBoundingClientRect() ?? source.getBoundingClientRect();
-    dialog.style.setProperty("--origin", `${rect.x + rect.width / 2}px ${rect.y + rect.height / 2}px`);
-    document.body.style.overflow = "hidden";
-    dialog.showModal(); closeRef.current?.focus();
-    return () => { dialog.close(); document.body.style.overflow = previous; source.focus({ preventScroll: true }); };
-  }, [source]);
-  return <dialog ref={ref} aria-modal="true" aria-labelledby="story-title" className="story" onCancel={e => { e.preventDefault(); close(); }} onKeyDown={e => {
-    if (e.key !== "Tab") return;
-    const all = [...e.currentTarget.querySelectorAll<HTMLElement>("button, a[href]")];
-    const first = all[0], last = all.at(-1);
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
-  }}>
-    <Glow><div className="shell story-inner">
-      <div className="flex items-center justify-between gap-4"><p className="label">Case file / {project.no}</p><button ref={closeRef} className="btn secondary" {...magnetic} onClick={close}>Close <span aria-hidden="true">×</span></button></div>
-      <div className="mt-12 border-b border-[var(--hairline)] pb-8"><p className="label">{project.tag} · {project.year}</p><h2 id="story-title" className="display story-title"><span>{project.title}</span></h2><p className="mt-5">Role: {project.context.role} · Timeline: {project.context.timeline} · {project.context.team}</p>{project.builtDuringCourse && <p className="label mt-3">Built during {project.builtDuringCourse}</p>}</div>
-      <p className="story-lede my-10">The problem looked like {project.problemLooksLike}.<br /><em>It was really {project.itWasReally}.</em></p>
-      <div className="grid gap-4 md:grid-cols-3">{[["My angle", project.myAngle], ["What I built", project.whatIBuilt], ["The result", project.result]].map(([title, text]) => <div className="border-t border-[var(--hairline)] py-5" key={title}><h3 className="text-xl font-extrabold">{title}</h3><p className="mt-2">{text}</p></div>)}</div>
-      <p className="mt-5"><strong>Stack:</strong> {project.stack}</p><div className="mt-4 flex flex-wrap gap-x-6"><Resource value={project.liveLink}>Live project ↗</Resource><Resource value={project.codeLink}>Source code ↗</Resource></div>
-    </div></Glow>
-  </dialog>;
-}
-
-function ProjectCard({ project, open }: { project: Project; open: (e: MouseEvent<HTMLButtonElement>) => void }) {
-  return <article className="project-card" onPointerMove={e => {
-    if (!fine() || e.pointerType !== "mouse") return;
-    const el = e.currentTarget, r = el.getBoundingClientRect();
-    el.style.setProperty("--rx", `${(0.5 - (e.clientY - r.top) / r.height) * 8}deg`);
-    el.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - 0.5) * 8}deg`);
-  }} onPointerLeave={e => { e.currentTarget.style.removeProperty("--rx"); e.currentTarget.style.removeProperty("--ry"); }}>
-    <div className="project-image"><div className="project-ring" data-number={project.no} /><span className="label">{project.image}</span></div>
-    <div className="flex flex-wrap justify-between gap-x-4 gap-y-1"><span className="label">{project.tag}</span><span className="label">{project.year}</span></div>
-    <h3 className="mt-3 text-2xl font-extrabold">{project.title}</h3>
-    <p className="mt-2">The problem looked like {project.problemLooksLike}.<br />It was really {project.itWasReally}.</p>
-    <button type="button" aria-label={`Read the story, project ${project.no}`} className="card-open underline-link" onClick={open}>Read the story <span aria-hidden="true">↗</span></button>
-  </article>;
-}
-
 export default function App() {
   const narrative = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), marker = useRef<HTMLAnchorElement>(null);
-  const meter = useRef<HTMLSpanElement>(null), readout = useRef<HTMLSpanElement>(null), message = useRef<HTMLSpanElement>(null);
+  const meter = useRef<HTMLSpanElement>(null), message = useRef<HTMLSpanElement>(null);
   const input = useRef<StageInput>({ progress: 0, yaw: 0, pitch: 0, px: 0, py: 0, preview: 0 });
   const engine = useRef<{ wake: () => void; dispose: () => void } | null>(null);
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const raf = useRef(0), armed = useRef(true), themeChosen = useRef(false);
   const [chapter, setChapter] = useState(0), [beat, setBeat] = useState(0);
   const [ready, setReady] = useState(false), [staticMode, setStaticMode] = useState(reduce);
-  const [story, setStory] = useState<{ project: Project; source: HTMLElement } | null>(null);
   const [formStatus, setFormStatus] = useState<"idle" | "sending" | "success" | "error" | "unconfigured">("idle");
   const [theme, setTheme] = useState(() => {
     try { const saved = localStorage.getItem("khalid-theme"); if (saved === "dark" || saved === "light") return saved; } catch { /* Session-only fallback */ }
@@ -212,11 +151,6 @@ export default function App() {
     window.scrollTo({ top: Math.ceil(scrollY + r.top + (r.height - stage.current.clientHeight) * (at / .685)), behavior: "smooth" });
   };
   const nav = (id: string) => (e: MouseEvent<HTMLAnchorElement>) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); to(id); };
-  const syncAngle = () => {
-    const s = input.current;
-    if (readout.current) readout.current.textContent = `X ${Math.round(s.pitch)}° / Y ${Math.round(s.yaw)}°`;
-    engine.current?.wake();
-  };
   const preview = (guided: boolean) => {
     cancelAnimationFrame(raf.current);
     if (reduce()) { if (message.current) message.current.textContent = "There it is."; return; }
@@ -225,7 +159,7 @@ export default function App() {
     const tick = (now: number) => {
       if (s.progress >= .15) { if (message.current) message.current.textContent = ""; stage.current?.removeAttribute("data-preview"); return; }
       const align = guided ? clamp((now - start) / 300) : 1;
-      if (guided) { const ease = 1 - (1 - align) ** 4; s.pitch = fromX + (6 - fromX) * ease; s.yaw = fromY * (1 - ease); syncAngle(); }
+      if (guided) { const ease = 1 - (1 - align) ** 4; s.pitch = fromX + (6 - fromX) * ease; s.yaw = fromY * (1 - ease); engine.current?.wake(); }
       if (align === 1 && !started) { started = true; s.preview = now; engine.current?.wake(); }
       const elapsed = started ? now - s.preview : -1;
       const hold = elapsed >= 700 && elapsed < 1600;
@@ -240,7 +174,7 @@ export default function App() {
   const rotate = (x: number, y: number) => {
     const s = input.current;
     s.pitch = clamp(s.pitch + x, -36, 40); s.yaw = clamp(s.yaw + y, -72, 72);
-    syncAngle();
+    engine.current?.wake();
     const aligned = Math.hypot(s.pitch - 6, s.yaw) <= 6;
     if (aligned && armed.current && !s.preview) { armed.current = false; preview(false); }
     if (!aligned) armed.current = true;
@@ -271,7 +205,7 @@ export default function App() {
     <header className="topbar">
       <div className="shell header-inner">
         <a className="wordmark underline-link" href="#top" onClick={nav("top")}><span className="brand-icon" aria-hidden="true">↳</span> Khalid<span className="brand-period">.</span></a>
-        {chapter === 0 ? <div className="availability label"><span />Available for [select projects]</div> : <nav className="mini-nav" aria-label="Portfolio sections">{[["work", "Work", 3], ["about", "About", 4], ["contact", "Contact", 5]].map(([id, text, active]) => <a key={id} href={`#${id}`} onClick={nav(String(id))} aria-current={chapter === active ? "location" : undefined} className="underline-link">{text}</a>)}</nav>}
+        {chapter !== 0 && <nav className="mini-nav" aria-label="Portfolio sections">{[["about", "About", 4], ["contact", "Contact", 5]].map(([id, text, active]) => <a key={id} href={`#${id}`} onClick={nav(String(id))} aria-current={chapter === active ? "location" : undefined} className="underline-link">{text}</a>)}</nav>}
         <div className="header-actions">
           <button className="theme-button" aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} onClick={() => {
             const next = theme === "dark" ? "light" : "dark";
@@ -300,14 +234,12 @@ export default function App() {
           <a className="point-link underline-link" ref={marker} href="#contact" onClick={nav("contact")} inert={!ready || staticMode}><span>Your point</span><span>Let’s talk ↗</span></a>
           <section className={`shell scene hero ${chapter === 0 ? "active" : ""}`} inert={!staticMode && chapter !== 0} aria-label="Introduction">
             <div className="hero-copy">
-              <p className="label hero-label">{person.full} portfolio</p>
-              <div className="hero-greeting"><figure className="hero-portrait">{isPlaceholder(person.photo) ? <span className="hero-portrait-placeholder">{person.photo}</span> : <img src={person.photo} alt="Khalid" />}</figure><p>Hi, I’m Khalid.</p></div>
+              <p className="hero-greeting">Hi, I’m Khalid.</p>
               <h1 className="display"><span>Same</span><span>problem.</span><span>Different</span><span><em>angle.</em></span></h1>
               <p className="hero-deck"><strong>Full-stack developer.</strong> I turn messy problems into simple products.</p>
-              <div className="flex flex-wrap gap-2.5"><a href="#work" onClick={nav("work")} className="btn primary" {...magnetic}>View my work <span aria-hidden="true">↗</span></a><button className="btn secondary" {...magnetic} onClick={() => preview(true)}>Find the angle <span aria-hidden="true">↻</span></button></div>
-              <div className="hero-utility"><button className="underline-link" onClick={() => to("work")}>Skip the intro <span aria-hidden="true">↓</span></button><span ref={message} aria-live="polite" className="angle-message" /></div>
+              <div className="flex flex-wrap gap-2.5"><a href="#how" onClick={nav("how")} className="btn primary" {...magnetic}>How I work <span aria-hidden="true">↗</span></a><button className="btn secondary" {...magnetic} onClick={() => preview(true)}>Find the angle <span aria-hidden="true">↻</span></button></div>
+              <div className="hero-utility"><button className="underline-link" onClick={() => to("about")}>Skip the intro <span aria-hidden="true">↓</span></button><span ref={message} aria-live="polite" className="angle-message" /></div>
             </div>
-            <div className="hero-foot label" aria-hidden="true"><span ref={readout}>X 0° / Y 0°</span></div>
           </section>
           <section id="why" className={`shell scene why ${chapter === 1 ? "active" : ""}`} inert={!staticMode && chapter !== 1}>
             <div className="paper-copy"><p className="label">Why</p><h2 className="display">Most problems aren’t hard. They’re just seen from the <em>wrong side.</em></h2><p>I don’t think problems are hard so much as badly framed. Change where you stand and the solution gets simpler, faster, and cheaper to build.</p></div>
@@ -318,33 +250,25 @@ export default function App() {
           </section>
         </div>
       </div>
-      <section id="work" tabIndex={-1} className="section-block shell">
-        <p className="label">Selected work</p><h2 className="display section-title">Angles that <em>worked.</em></h2>
-        <div className="project-track">{projects.map(project => <ProjectCard key={project.no} project={project} open={e => setStory({ project, source: e.currentTarget })}/>)}</div>
-      </section>
       <Glow id="about" className="about-section">
         <div className="shell section-block about-layout">
-          <figure className="about-photo">{isPlaceholder(person.photo) ? <><span className="label">{person.photo}</span><span className="label absolute bottom-4 left-4">4:5 / Portrait</span></> : <img src={person.photo} alt="Khalid" loading="lazy" />}</figure>
-          <div><p className="label">About</p><h2 className="display section-title">The person behind the <em>turn.</em></h2><p className="body-copy">I’m Khalid, a full-stack developer who turns messy ideas into products that work. I care about the whole thing: how it’s built, how it feels, and whether it solves the right problem. Tell me what’s tangled.</p>
-          <div className="facts label"><span>[BASED IN — CITY]</span><span>[EXPERIENCE — 00 YEARS]</span><span>[OFFLINE — YOUR THING]</span></div>
-          <p className="mt-6"><strong>Tools I reach for:</strong> [TOOLS / STACK]</p><div className="training"><span className="label">Training</span><Resource value="[freeCodeCamp certificate link]">freeCodeCamp</Resource><Resource value="[Udacity program link]">Udacity</Resource></div></div>
+          <div><p className="label">About</p><h2 className="display section-title">The person behind the <em>turn.</em></h2><p className="body-copy">I’m Khalid, a full-stack developer who turns messy ideas into products that work. I care about the whole thing: how it’s built, how it feels, and whether it solves the right problem. Tell me what’s tangled.</p></div>
         </div>
       </Glow>
       <section className="process-strip"><div className="shell process-inner"><h2 className="label">How we’d work together</h2><ol>{process.map(([title, text], i) => <li key={title}><span className="label">0{i+1}</span><h3>{title}</h3><p>{text}</p></li>)}</ol></div></section>
       <Glow id="contact">
         <div className="shell section-block contact-layout">
-          <div><p className="label">Your turn</p><h2 className="display section-title">Got a tangled one?<br />Show <em>me.</em></h2><p className="mb-2 body-copy">Start a conversation with Khalid.</p><Resource value={person.email} email>{person.email}</Resource><div className="mt-3 flex flex-wrap gap-x-5 gap-y-2"><Resource value={person.cv} download className="btn secondary">Download CV ↓</Resource><Resource value={person.github}>GitHub ↗</Resource><Resource value={person.linkedin}>LinkedIn ↗</Resource></div></div>
+          <div><p className="label">Your turn</p><h2 className="display section-title">Got a tangled one?<br />Show <em>me.</em></h2><p className="mb-2 body-copy">Start a conversation with Khalid.</p></div>
           <form onSubmit={submit} noValidate className="contact-form" aria-busy={formStatus === "sending"} onInput={() => { if (formStatus !== "idle" && formStatus !== "sending") setFormStatus("idle"); }}>
-            <label><span className="label">Your name</span><input required name="name" autoComplete="name" placeholder="[NAME]" /></label>
-            <label><span className="label">Your email</span><input required type="email" name="email" autoComplete="email" placeholder="[EMAIL@ADDRESS.COM]" /></label>
-            <label><span className="label">What’s tangled?</span><textarea required name="message" placeholder="[TELL ME ABOUT THE PROBLEM]" rows={3} /></label>
+            <label><span className="label">Your name</span><input required name="name" autoComplete="name" placeholder="Enter your name" /></label>
+            <label><span className="label">Your email</span><input required type="email" name="email" autoComplete="email" placeholder="name@example.com" /></label>
+            <label><span className="label">What’s tangled?</span><textarea required name="message" placeholder="Tell me about the problem" rows={3} /></label>
             <button type="submit" className="btn primary" disabled={formStatus === "sending"} {...magnetic}>{formStatus === "sending" ? "Sending…" : "Send it my way"} <span aria-hidden="true">↗</span></button>
             <p className="form-status" role="status" aria-live="polite">{formStatus === "success" ? "Thanks, your message has been sent. I’ll be in touch." : formStatus === "error" ? "Your message couldn’t be sent. Please try again later." : formStatus === "unconfigured" ? "The contact form isn’t configured yet, so your message wasn’t sent." : formStatus === "sending" ? "Sending your message…" : formEndpoint ? "Your message will be sent securely." : "The contact form isn’t configured yet."}</p>
           </form>
         </div>
       </Glow>
     </main>
-    <footer><div className="shell footer-inner"><span className="label">© [YEAR] {person.full}</span><span>Same problem. Different angle.</span><a className="underline-link" href="#top" onClick={nav("top")}>Back to top ↑</a></div></footer>
-    {story && <Story {...story} close={() => setStory(null)} />}
+    <footer><div className="shell footer-inner"><span className="label">© {new Date().getFullYear()} {person.full}</span><span>Same problem. Different angle.</span><a className="underline-link" href="#top" onClick={nav("top")}>Back to top ↑</a></div></footer>
   </>;
 }
