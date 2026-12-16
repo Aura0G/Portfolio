@@ -83,7 +83,7 @@ function Poster() {
   }), [count]);
   return <svg className="stage-poster" viewBox="0 0 460 510" aria-hidden="true" fill="none">
     <g className="poster-tangle" stroke="currentColor" strokeWidth="1.25" vectorEffect="non-scaling-stroke">{curves.map((d, i) => <path key={i} d={d} opacity={.25 + (i % 5) * .1125} />)}</g>
-    <g className="poster-rings" stroke="var(--accent)">{Array.from({ length: mobile ? 12 : 24 }, (_, i) => <circle key={i} cx="230" cy="255" r={64 + (97 / (mobile ? 11 : 23)) * i} />)}<circle cx="230" cy="255" r="4" fill="var(--accent)" /></g>
+    <g className="poster-rings" stroke="var(--accent)">{Array.from({ length: count }, (_, i) => <circle key={i} cx="230" cy="255" r={64 + (97 / (count - 1)) * i} />)}<circle cx="230" cy="255" r="4" fill="var(--accent)" /></g>
   </svg>;
 }
 
@@ -292,8 +292,8 @@ export default function App() {
           <a className="point-link underline-link" ref={marker} href="#contact" onClick={nav("contact")} inert={!ready || staticMode}><span>Your point</span><span>Let’s talk ↗</span></a>
           <section className={`shell scene hero ${chapter === 0 ? "active" : ""}`} inert={!staticMode && chapter !== 0} aria-label="Introduction">
             <div className="hero-copy">
-              <div className="label hero-label"><span className="eyebrow-index">00</span><span>{person.full} / Portfolio</span></div>
-              <div className="hero-greeting"><figure className="hero-portrait">{isPlaceholder(person.photo) ? <span className="hero-portrait-placeholder">{person.photo}</span> : <img src={person.photo} alt="Khalid" />}</figure><p>Hi, I'm Khalid.</p></div>
+              <p className="label hero-label">{person.full} portfolio</p>
+              <div className="hero-greeting"><figure className="hero-portrait">{isPlaceholder(person.photo) ? <span className="hero-portrait-placeholder">{person.photo}</span> : <img src={person.photo} alt="Khalid" />}</figure><p>Hi, I’m Khalid.</p></div>
               <h1 className="display"><span>Same</span><span>problem.</span><span>Different</span><span><em>angle.</em></span></h1>
               <p className="hero-deck"><strong>Full-stack developer.</strong> I turn messy problems into simple products.</p>
               <div className="flex flex-wrap gap-2.5"><a href="#work" onClick={nav("work")} className="btn primary" {...magnetic}>View my work <span aria-hidden="true">↗</span></a><button className="btn secondary" {...magnetic} onClick={() => preview(true)}>Find the angle <span aria-hidden="true">↻</span></button></div>
@@ -302,22 +302,22 @@ export default function App() {
             <div className="hero-foot label" aria-hidden="true"><span ref={readout}>X 0° / Y 0°</span></div>
           </section>
           <section id="why" className={`shell scene why ${chapter === 1 ? "active" : ""}`} inert={!staticMode && chapter !== 1}>
-            <div className="paper-copy"><p className="label">01 / Why</p><h2 className="display">Most problems aren’t hard. They’re just seen from the <em>wrong side.</em></h2><p>I don't think problems are hard so much as badly framed. Change where you stand and the solution gets simpler, faster, and cheaper to build.</p></div>
+            <div className="paper-copy"><p className="label">Why</p><h2 className="display">Most problems aren’t hard. They’re just seen from the <em>wrong side.</em></h2><p>I don’t think problems are hard so much as badly framed. Change where you stand and the solution gets simpler, faster, and cheaper to build.</p></div>
           </section>
           <section id="how" className={`shell scene how ${chapter === 2 ? "active" : ""}`} inert={!staticMode && chapter !== 2}>
-            <div className="how-head paper-copy"><p className="label">02 / How</p><h2 className="display">Change the <em>question.</em></h2></div>
+            <div className="how-head paper-copy"><p className="label">How</p><h2 className="display">Change the <em>question.</em></h2></div>
             <div className="beats">{beats.map((item, i) => <div key={item.name} className={`beat ${beat === i ? "current" : ""}`}><button type="button" aria-pressed={beat === i} onClick={() => jump(item.at)} {...magnetic}><span className="label">0{i+1}</span><strong>{item.name}</strong><span aria-hidden="true">↗</span></button><p>{item.copy}</p></div>)}</div>
           </section>
         </div>
       </div>
       <section id="work" tabIndex={-1} className="section-block shell">
-        <p className="label">03 / What · Selected work</p><h2 className="display section-title">Angles that <em>worked.</em></h2>
+        <p className="label">Selected work</p><h2 className="display section-title">Angles that <em>worked.</em></h2>
         <div className="project-track">{projects.map(project => <ProjectCard key={project.no} project={project} open={e => setStory({ project, source: e.currentTarget })}/>)}</div>
       </section>
       <Glow id="about" className="about-section">
         <div className="shell section-block about-layout">
           <figure className="about-photo">{isPlaceholder(person.photo) ? <><span className="label">{person.photo}</span><span className="label absolute bottom-4 left-4">4:5 / Portrait</span></> : <img src={person.photo} alt="Khalid" loading="lazy" />}</figure>
-          <div><p className="label">04 / About</p><h2 className="display section-title">The person behind the <em>turn.</em></h2><p className="body-copy">I'm Khalid, a full-stack developer who turns messy ideas into products that work. I care about the whole thing: how it's built, how it feels, and whether it solves the right problem. Tell me what's tangled.</p>
+          <div><p className="label">About</p><h2 className="display section-title">The person behind the <em>turn.</em></h2><p className="body-copy">I’m Khalid, a full-stack developer who turns messy ideas into products that work. I care about the whole thing: how it’s built, how it feels, and whether it solves the right problem. Tell me what’s tangled.</p>
           <div className="facts label"><span>[BASED IN — CITY]</span><span>[EXPERIENCE — 00 YEARS]</span><span>[OFFLINE — YOUR THING]</span></div>
           <p className="mt-6"><strong>Tools I reach for:</strong> [TOOLS / STACK]</p><div className="training"><span className="label">Training</span><Resource value="[freeCodeCamp certificate link]">freeCodeCamp</Resource><Resource value="[Udacity program link]">Udacity</Resource></div></div>
         </div>
@@ -325,13 +325,13 @@ export default function App() {
       <section className="process-strip"><div className="shell process-inner"><h2 className="label">How we’d work together</h2><ol>{process.map(([title, text], i) => <li key={title}><span className="label">0{i+1}</span><h3>{title}</h3><p>{text}</p></li>)}</ol></div></section>
       <Glow id="contact">
         <div className="shell section-block contact-layout">
-          <div><p className="label">05 / Your turn</p><h2 className="display section-title">Got a tangled one?<br />Show <em>me.</em></h2><p className="mb-2 body-copy">Start a conversation with Khalid.</p><Resource value={person.email} email>{person.email}</Resource><div className="mt-3 flex flex-wrap gap-x-5 gap-y-2"><Resource value={person.cv} download className="btn secondary">Download CV ↓</Resource><Resource value={person.github}>GitHub ↗</Resource><Resource value={person.linkedin}>LinkedIn ↗</Resource></div></div>
+          <div><p className="label">Your turn</p><h2 className="display section-title">Got a tangled one?<br />Show <em>me.</em></h2><p className="mb-2 body-copy">Start a conversation with Khalid.</p><Resource value={person.email} email>{person.email}</Resource><div className="mt-3 flex flex-wrap gap-x-5 gap-y-2"><Resource value={person.cv} download className="btn secondary">Download CV ↓</Resource><Resource value={person.github}>GitHub ↗</Resource><Resource value={person.linkedin}>LinkedIn ↗</Resource></div></div>
           <form onSubmit={submit} noValidate className="contact-form" onInput={() => { if (formStatus !== "idle") setFormStatus("idle"); }}>
-            <label><span className="label">01 / Your name</span><input required name="name" autoComplete="name" placeholder="[NAME]" /></label>
-            <label><span className="label">02 / Your email</span><input required type="email" name="email" autoComplete="email" placeholder="[EMAIL@ADDRESS.COM]" /></label>
-            <label><span className="label">03 / What’s tangled?</span><textarea required name="message" placeholder="[TELL ME ABOUT THE PROBLEM]" rows={3} /></label>
+            <label><span className="label">Your name</span><input required name="name" autoComplete="name" placeholder="[NAME]" /></label>
+            <label><span className="label">Your email</span><input required type="email" name="email" autoComplete="email" placeholder="[EMAIL@ADDRESS.COM]" /></label>
+            <label><span className="label">What’s tangled?</span><textarea required name="message" placeholder="[TELL ME ABOUT THE PROBLEM]" rows={3} /></label>
             <button type="submit" className="btn primary" {...magnetic}>Send it my way <span aria-hidden="true">↗</span></button>
-            <p className="form-status" role="status" aria-live="polite">{formStatus === "success" ? "Got it. I'll look at it from a few angles. (Preview only; nothing was sent.)" : formStatus === "error" ? "That one slipped loose. Check the fields and try again." : "Preview form — no messages are sent."}</p>
+            <p className="form-status" role="status" aria-live="polite">{formStatus === "success" ? "Got it. I’ll look at it from a few angles. (Preview only; nothing was sent.)" : formStatus === "error" ? "That one slipped loose. Check the fields and try again." : "Preview form — no messages are sent."}</p>
           </form>
         </div>
       </Glow>

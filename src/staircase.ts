@@ -9,7 +9,7 @@ export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, mar
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(41, 1, .1, 65);
-  const fog = new T.Fog(new T.Color(), 10, 36);
+  const fog = new T.Fog(new T.Color(), 8, 36);
   scene.fog = fog;
   const uTangle = { value: 1 };
   const uProject = { value: 0 };
@@ -25,7 +25,7 @@ export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, mar
         return vec3(sin(p.y*1.36+s)*cos(p.z*.78+s),
           sin(p.x*1.1+s)*cos(p.z*.74+s), cos(p.y*1.16+s)*sin(p.x*.84+s));
       }\n` + shader.vertexShader.replace("#include <begin_vertex>",
-      "#include <begin_vertex>\ntransformed += uTangle * (drift(position, aPhase)*1.35 + drift(position*2.2, aPhase*.8)*.23);\ntransformed.y *= mix(1.0, 0.025, uProject);");
+      "#include <begin_vertex>\ntransformed += uTangle * (drift(position, aPhase)*.9 + drift(position*2.2, aPhase*.8)*.23);\ntransformed.y *= mix(1.0, 0.025, uProject);");
   };
   const mesh = new T.Mesh(new T.BufferGeometry(), material);
   mesh.frustumCulled = false;
@@ -36,7 +36,7 @@ export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, mar
   const pointOnHelix = (t: number, radius: number, phase = 0) =>
     new T.Vector3(radius * Math.cos(t * Math.PI * 4 + phase), (t - .5) * 9, radius * Math.sin(t * Math.PI * 4 + phase));
   function build() {
-    const count = mobile.matches ? 12 : 24;
+    const count = mobile.matches ? 8 : 14;
     const parts: T.BufferGeometry[] = [];
     const add = (part: T.BufferGeometry, phase: number) => {
       part.setAttribute("aPhase", new T.BufferAttribute(new Float32Array(part.attributes.position.count).fill(phase), 1));
@@ -46,11 +46,11 @@ export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, mar
       const phase = i * Math.PI * 2 / count;
       const radius = 1.18 + i / (count - 1) * 1.3;
       const path = new T.CatmullRomCurve3(Array.from({ length: 53 }, (_, n) => pointOnHelix(n / 52, radius, phase)));
-      add(new T.TubeGeometry(path, mobile.matches ? 100 : 144, i % 6 === 0 ? .024 : .013, 4), phase);
+      add(new T.TubeGeometry(path, mobile.matches ? 100 : 144, i % 6 === 0 ? .018 : .011, 4), phase);
     }
-    for (let i = 0; i < 36; i++) {
-      const t = i / 35, angle = t * Math.PI * 4;
-      const step = new T.BoxGeometry(1.55, .043, .105, 6, 1, 1);
+    for (let i = 0; i < 24; i++) {
+      const t = i / 23, angle = t * Math.PI * 4;
+      const step = new T.BoxGeometry(1.5, .03, .08, 6, 1, 1);
       step.rotateY(-angle);
       step.translate(1.72 * Math.cos(angle), (t - .5) * 9, 1.72 * Math.sin(angle));
       add(step, angle);

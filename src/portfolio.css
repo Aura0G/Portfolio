@@ -5,7 +5,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-event
 .topbar { position: fixed; inset: 0 0 auto; z-index: 20; height: var(--bar); background: var(--paper); border-bottom: 1px solid var(--hairline); }
 .header-inner, .header-actions { display: flex; justify-content: space-between; align-items: center; height: 100%; gap: 12px; }
 .wordmark { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; font-size: 22px; font-weight: 800; letter-spacing: -.06em; white-space: nowrap; }
-.brand-icon { display: grid; place-items: center; width: 29px; height: 29px; margin-right: 5px; background: var(--ink); color: var(--paper); font: 400 19px/1 "DM Mono", monospace; border-radius: 2px; }
+.brand-icon { display: grid; place-items: center; width: 29px; height: 29px; margin-right: 5px; background: var(--ink); color: var(--paper); font: 400 19px/1 "Bricolage Grotesque", sans-serif; border-radius: 2px; }
 .brand-period { color: var(--accent); margin-left: -4px; }
 .availability { display: flex; gap: 10px; align-items: center; text-align: center; }
 .availability span { flex: 0 0 6px; height: 6px; border-radius: 50%; background: var(--accent); }
@@ -38,7 +38,6 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-event
 [data-preview] .poster-rings, .stage[data-chapter="2"]:has(.beat:last-child.current) .poster-rings { display: inline; }
 [data-preview] .poster-tangle, .stage[data-chapter="2"]:has(.beat:last-child.current) .poster-tangle { display: none; }
 .point-link { position: absolute; left: 50%; top: 50%; z-index: 5; transform: translate(10%, -50%); min-height: 44px; display: grid; padding: 6px 9px; border: 1px solid var(--hairline); background: var(--card); font-size: 14px; font-weight: 700; opacity: 0; }
-.point-link span:first-child { font: 500 12px/1.4 "DM Mono", monospace; text-transform: uppercase; }
 .point-link::before { content: ""; width: 25px; height: 25px; position: absolute; top: 50%; right: 100%; translate: 0 -50%; background: radial-gradient(circle, color-mix(in srgb,var(--accent) 42%,transparent),transparent 70%); pointer-events: none; }
 .point-link[inert] { pointer-events: none; }
 .scene { position: absolute; inset: 0; z-index: 2; padding-block: calc(var(--bar) + 24px) 56px; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .26s var(--ease), visibility .26s; }
@@ -46,12 +45,11 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-event
 .scene.active :is(a,button) { pointer-events: auto; }
 .hero { display: flex; align-items: center; }
 .hero-copy { width: min(51%, 710px); }
-.hero-label { display: flex; align-items: center; gap: 10px; margin-bottom: clamp(16px, 3svh, 32px); }
-.eyebrow-index { border: 1px solid var(--hairline); color: var(--ink); padding: 4px 7px; }
+.hero-label { margin-bottom: clamp(16px, 3svh, 32px); }
 .hero-greeting { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 16px; font-weight: 700; }
 .hero-portrait { display: grid; place-items: center; flex: 0 0 48px; width: 48px; aspect-ratio: 1; overflow: hidden; border: 1px solid var(--hairline); border-radius: 50%; background: var(--card); }
 .hero-portrait img { width: 100%; height: 100%; object-fit: cover; }
-.hero-portrait-placeholder { max-width: 100%; padding: 3px; font-size: 8px; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.hero-portrait-placeholder { max-width: 100%; padding: 3px; font-size: 11px; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
 .hero h1 { font-size: clamp(52px, min(9.45vw, 15svh), 144px); letter-spacing: -.063em; }
 .hero h1 > span { display: block; width: fit-content; }
 .hero h1 > span:last-child { line-height: .73; margin-top: -.01em; padding-bottom: .13em; }
