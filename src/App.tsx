@@ -451,7 +451,7 @@ export default function App() {
           <div><p className="label">About</p><h2 className="display section-title">The person behind the <em>turn.</em></h2><p className="body-copy">I’m {person.full}, a full-stack developer based in Ethiopia. I’ve spent 2+ years learning and working across design and development, turning messy ideas into practical, well-crafted products.</p><p className="body-copy mt-6">My foundations come from hands-on learning through freeCodeCamp and The Odin Project, strengthened by real UI/UX design work in Figma. Tell me what’s tangled.</p><a className="btn secondary mt-6" href="https://github.com/Aura0G" target="_blank" rel="noreferrer">View GitHub <span aria-hidden="true">↗</span></a></div>
         </div>
       </Glow>
-      <section className="process-strip"><div className="shell process-inner"><h2 className="label">How we’d work together</h2><ol>{process.map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ol></div></section>
+      <section className="process-strip"><div className="shell process-inner"><h2 className="display section-title">How we’d work together</h2><ol>{process.map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ol></div></section>
       <StackSection />
       <Glow id="contact">
         <div className="shell section-block contact-layout">
