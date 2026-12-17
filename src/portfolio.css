@@ -35,7 +35,9 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-event
 .poster-rings { display: none; }
 [data-preview] .poster-rings, .stage[data-chapter="2"]:has(.beat:last-child.current) .poster-rings { display: inline; }
 [data-preview] .poster-tangle, .stage[data-chapter="2"]:has(.beat:last-child.current) .poster-tangle { display: none; }
-.point-link { position: absolute; left: 50%; top: 50%; z-index: 5; transform: translate(10%, -50%); min-height: 44px; display: grid; padding: 6px 9px; border: 1px solid var(--hairline); background: var(--card); font-size: 14px; font-weight: 700; opacity: 0; }
+.point-link { position: absolute; left: 50%; top: 50%; z-index: 5; transform: translate(10%, -50%); min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 6px 9px; border: 1px solid var(--hairline); background: var(--card); font-size: 14px; font-weight: 700; opacity: 0; }
+.point-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--accent); animation: point-pulse 1.8s ease-out infinite; }
+@keyframes point-pulse { 0%,100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 38%, transparent); } 50% { box-shadow: 0 0 0 6px transparent; } }
 .point-link::before { content: ""; width: 25px; height: 25px; position: absolute; top: 50%; right: 100%; translate: 0 -50%; background: radial-gradient(circle, color-mix(in srgb,var(--accent) 42%,transparent),transparent 70%); pointer-events: none; }
 .point-link[inert] { pointer-events: none; }
 .scene { position: absolute; inset: 0; z-index: 2; padding-block: calc(var(--bar) + 24px) 56px; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .26s var(--ease), visibility .26s; }
@@ -43,7 +45,9 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-event
 .scene.active :is(a,button) { pointer-events: auto; }
 .hero { display: flex; align-items: center; }
 .hero-copy { width: min(51%, 710px); }
-.hero-greeting { margin-bottom: 16px; font-size: 24px; line-height: 1.25; font-weight: 800; }
+.hero-identity { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; font-size: 16px; }
+.hero-identity strong { font-weight: 700; }
+.hero-identity span { color: var(--muted); }
 .hero h1 { font-size: 88px; line-height: .92; letter-spacing: -.063em; }
 .hero h1 > span { display: block; width: fit-content; }
 .hero h1 > span:last-child { line-height: .73; margin-top: -.01em; padding-bottom: .13em; }
@@ -127,6 +131,10 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-event
 .process-inner li { border-inline-start: 1px solid var(--hairline); padding-inline-start: 16px; }
 .process-inner h3 { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
 .contact-layout { grid-template-columns: minmax(0,1fr) minmax(0,.8fr); align-items: start; }
+.contact-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.contact-copied { min-width: 100%; min-height: 20px; color: var(--muted); font-size: 13px; }
+.contact-links { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; }
+.final-tangle-button { margin: 0 0 16px; }
 .contact-form { display: grid; gap: 15px; width: 100%; }
 .contact-form label { display: grid; gap: 5px; }
 .contact-form :is(input,textarea) { display: block; width: 100%; min-height: 44px; border: 1px solid var(--hairline); padding: 10px 12px; border-radius: 3px; background: var(--card); }
@@ -153,7 +161,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-event
   .scene { padding-bottom: 38px; }
   .hero { align-items: end; }
   .hero-copy { width: 100%; padding-top: 8px; background: var(--paper); }
-  .hero-greeting { margin-bottom: 8px; font-size: 20px; }
+  .hero-identity { gap: 4px 8px; margin-bottom: 8px; font-size: 14px; }
   .hero h1 { font-size: 48px; line-height: .92; }
   .hero h1 > span { display: inline; }
   .hero h1 > span:not(:last-child)::after { content: " "; }
@@ -199,6 +207,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-event
   .why,.how { padding-block: 42px; }
   .btn,.theme-button,.project-card,.beat button { transform: none; }
   .story { animation: none; }
+  .point-dot { animation: none; }
 }
 @media (prefers-reduced-motion: reduce) and (width < 720px) {
   .stage-poster { height: 43svh; top: var(--bar); }

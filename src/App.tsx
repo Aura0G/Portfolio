@@ -10,6 +10,7 @@ const clamp = (n: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
 const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fine = () => matchMedia("(hover: hover) and (pointer: fine)").matches && !reduce();
 const formEndpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT;
+const contactEmail = import.meta.env.VITE_CONTACT_EMAIL ?? person.contactEmail;
 const beats = [
   { name: "Look", at: .40, copy: "Step back until I can see the whole problem, not just the symptom you came in with." },
   { name: "Turn", at: .50, copy: "Move around it. Question what everyone assumed. Find the angle where the mess lines up." },
@@ -238,7 +239,7 @@ function Poster() {
 }
 
 export default function App() {
-  const narrative = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), marker = useRef<HTMLAnchorElement>(null);
+  const narrative = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), marker = useRef<HTMLDivElement>(null);
   const meter = useRef<HTMLSpanElement>(null), message = useRef<HTMLSpanElement>(null);
   const input = useRef<StageInput>({ progress: 0, yaw: 0, pitch: 0, px: 0, py: 0, preview: 0 });
   const engine = useRef<{ wake: () => void; dispose: () => void } | null>(null);
@@ -247,6 +248,7 @@ export default function App() {
   const [chapter, setChapter] = useState(0), [beat, setBeat] = useState(0);
   const [ready, setReady] = useState(false), [staticMode, setStaticMode] = useState(reduce);
   const [formStatus, setFormStatus] = useState<"idle" | "sending" | "success" | "error" | "unconfigured">("idle");
+  const [contactCopied, setContactCopied] = useState(false);
   const [story, setStory] = useState<{ project: Project; source: HTMLButtonElement } | null>(null);
   const [theme, setTheme] = useState(() => {
     try { const saved = localStorage.getItem("khalid-theme"); if (saved === "dark" || saved === "light") return saved; } catch { /* Session-only fallback */ }
@@ -396,12 +398,12 @@ export default function App() {
               else if (fine() && e.pointerType === "mouse") { input.current.px = e.clientX / innerWidth * 2 - 1; input.current.py = e.clientY / innerHeight * 2 - 1; engine.current?.wake(); }
             }} onPointerLeave={() => { input.current.px = input.current.py = 0; engine.current?.wake(); }} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={() => { drag.current = null; }}
             onKeyDown={e => { const delta = { ArrowLeft: [0, -5], ArrowRight: [0, 5], ArrowUp: [5, 0], ArrowDown: [-5, 0] }[e.key]; if (delta && input.current.progress < .15 && !staticMode) { e.preventDefault(); rotate(delta[0], delta[1]); } }} />
-          <a className="point-link underline-link" ref={marker} href="#contact" onClick={nav("contact")} inert={!ready || staticMode}><span>Your point</span><span>Let’s talk ↗</span></a>
+          <div className="point-link" ref={marker}><span className="point-dot" aria-hidden="true" /><span>Your point</span></div>
           <section className={`shell scene hero ${chapter === 0 ? "active" : ""}`} inert={!staticMode && chapter !== 0} aria-label="Introduction">
             <div className="hero-copy">
-              <p className="hero-greeting">Hi, I’m Khalid.</p>
+              <p className="hero-identity"><strong>{person.full}</strong><span>{person.role}</span></p>
               <h1 className="display"><span>Same</span><span>problem.</span><span>Different</span><span><em>angle.</em></span></h1>
-              <p className="hero-deck"><strong>Full-stack developer.</strong> I turn messy problems into simple products.</p>
+              <p className="hero-deck">I turn messy problems into simple products.</p>
               <div className="flex flex-wrap gap-2.5"><a href="#how" onClick={nav("how")} className="btn primary" {...magnetic}>How I work <span aria-hidden="true">↗</span></a><button className="btn secondary" {...magnetic} onClick={() => preview(true)}>Find the angle <span aria-hidden="true">↻</span></button></div>
               <div className="hero-utility"><button className="underline-link" onClick={() => to("about")}>Skip the intro <span aria-hidden="true">↓</span></button><span ref={message} aria-live="polite" className="angle-message" /></div>
             </div>
@@ -411,6 +413,7 @@ export default function App() {
           </section>
           <section id="how" className={`shell scene how ${chapter === 2 ? "active" : ""}`} inert={!staticMode && chapter !== 2}>
             <div className="how-head paper-copy"><p className="label">How</p><h2 className="display">Change the <em>question.</em></h2></div>
+            <button type="button" className="btn primary final-tangle-button" onClick={() => to("contact", true)}>Show me your tangle <span aria-hidden="true">↓</span></button>
             <div className="beats">{beats.map((item, i) => <div key={item.name} className={`beat ${beat === i ? "current" : ""}`}><button type="button" aria-pressed={beat === i} onClick={() => jump(item.at)} {...magnetic}><span className="label">0{i+1}</span><strong>{item.name}</strong><span aria-hidden="true">↗</span></button><p>{item.copy}</p></div>)}</div>
           </section>
         </div>
@@ -428,7 +431,7 @@ export default function App() {
       <StackSection />
       <Glow id="contact">
         <div className="shell section-block contact-layout">
-          <div><p className="label">Your turn</p><h2 className="display section-title">Got a tangled one?<br />Show <em>me.</em></h2><p className="mb-2 body-copy">Start a conversation with Khalid.</p></div>
+          <div><p className="label">Your turn</p><h2 className="display section-title">Got a tangled one?<br />Show <em>me.</em></h2><p className="mb-2 body-copy">Tell me what’s tangled.</p>{contactEmail && <div className="contact-actions"><a className="btn secondary" href={`mailto:${contactEmail}`}>Email me <span aria-hidden="true">↗</span></a><button type="button" className="btn secondary copy-email" onClick={async () => { try { await navigator.clipboard.writeText(contactEmail); setContactCopied(true); } catch { setContactCopied(false); } }}><span>{contactCopied ? "Copied" : "Copy email"}</span></button><span className="contact-copied" role="status" aria-live="polite">{contactCopied ? contactEmail : ""}</span></div>}<div className="contact-links">{person.github && <a className="underline-link" href={person.github} target="_blank" rel="noreferrer">GitHub ↗</a>} {person.linkedin && <a className="underline-link" href={person.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>}</div></div>
           <form onSubmit={submit} noValidate className="contact-form" aria-busy={formStatus === "sending"} onInput={() => { if (formStatus !== "idle" && formStatus !== "sending") setFormStatus("idle"); }}>
             <label><span className="label">Your name</span><input required name="name" autoComplete="name" placeholder="Enter your name" /></label>
             <label><span className="label">Your email</span><input required type="email" name="email" autoComplete="email" placeholder="name@example.com" /></label>

@@ -127,7 +127,7 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
     transformIndexHtml: {
       order: "pre",
       handler(html) {
-        let result = html.replaceAll("{{PERSON_FULL}}", person.full);
+        let result = html.replaceAll("{{PERSON_FULL}}", person.full).replaceAll("{{PERSON_ROLE}}", person.role);
         result = replaceHtmlCommentSlot(result, "figma:lang", language);
         result = replaceHtmlCommentSlot(result, "figma:title", escapeHtmlText(title));
         result = replaceHtmlCommentSlot(result, "figma:head-start", headStart);
