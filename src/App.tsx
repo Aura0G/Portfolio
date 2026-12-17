@@ -102,7 +102,7 @@ function Story({ project, source, close }: { project: Project; source: HTMLButto
   }, [source]);
   return <dialog ref={ref} aria-modal="true" aria-labelledby="story-title" className="story" onCancel={e => { e.preventDefault(); close(); }}>
     <div className="shell story-inner">
-      <div className="story-toolbar"><p className="label">Project / {project.no}</p><button ref={closeRef} type="button" className="btn secondary" onClick={close}>Close <span aria-hidden="true">×</span></button></div>
+      <div className="story-toolbar"><span /><button ref={closeRef} type="button" className="btn secondary" onClick={close}>Close <span aria-hidden="true">×</span></button></div>
       <div className="story-heading"><p className="label">{project.status}</p><h2 id="story-title" className="display story-title"><span>{project.title}</span></h2></div>
       {project.problem && <div className="story-field"><h3>Problem</h3><p>{project.problem}</p></div>}
       {project.angle && <div className="story-field"><h3>My angle</h3><p>{project.angle}</p></div>}
@@ -118,10 +118,9 @@ function Story({ project, source, close }: { project: Project; source: HTMLButto
 function ProjectCard({ project, open }: { project: Project; open: (event: MouseEvent<HTMLButtonElement>) => void }) {
   return <article className="project-card">
     <div className="project-image"><div className="project-ring" aria-hidden="true" /><span className="status-pill">{project.status}</span></div>
-    <p className="label">Project / {project.no}</p>
     <h3 className="project-title">{project.title}</h3>
     {project.stack.length > 0 && <p className="project-stack">{project.stack.join(" · ")}</p>}
-    <button type="button" aria-label={`Read the story, project ${project.no}`} className="card-open underline-link" onClick={open}>Read the story <span aria-hidden="true">↗</span></button>
+    <button type="button" aria-label={`Read story: ${project.title}`} className="card-open underline-link" onClick={open}>Read the story <span aria-hidden="true">↗</span></button>
   </article>;
 }
 
@@ -411,10 +410,10 @@ export default function App() {
             </div>
           </section>
           <section id="why" className={`shell scene why ${chapter === 1 ? "active" : ""}`} inert={!staticMode && chapter !== 1}>
-            <div className="paper-copy"><p className="label">Why</p><h2 className="display">Most problems aren’t hard. They’re just seen from the <em>wrong side.</em></h2><p>I don’t think problems are hard so much as badly framed. Change where you stand and the solution gets simpler, faster, and cheaper to build.</p></div>
+            <div className="paper-copy"><h2 className="display">Most problems aren’t hard. They’re just seen from the <em>wrong side.</em></h2><p>I don’t think problems are hard so much as badly framed. Change where you stand and the solution gets simpler, faster, and cheaper to build.</p></div>
           </section>
           <section id="how" className={`shell scene how ${chapter === 2 ? "active" : ""}`} inert={!staticMode && chapter !== 2}>
-            <div className="how-head paper-copy"><p className="label">How</p><h2 className="display">Change the <em>question.</em></h2></div>
+            <div className="how-head paper-copy"><h2 className="display">Change the <em>question.</em></h2></div>
             <a className="how-contact-link" href="#contact" onClick={nav("contact")}>Show me your tangle <span aria-hidden="true">↓</span></a>
             <div className="beats" role="group" aria-label="Look, Turn, Build">{beats.map((item, i) => <button key={item.name} type="button" className={`beat ${beat === i ? "current" : ""}`} aria-pressed={beat === i} onClick={() => { setBeat(i); jump(item.at); }} {...magnetic}><span className="label">0{i+1}</span><strong>{item.name}</strong></button>)}</div>
             <p className="beat-copy" aria-live="polite">{beats[beat].copy}</p>
@@ -430,11 +429,11 @@ export default function App() {
           <div><p className="label">About</p><h2 className="display section-title">The person behind the <em>turn.</em></h2><p className="body-copy">I’m {person.full}, a full-stack developer based in Ethiopia. I’ve spent 2+ years learning and working across design and development, turning messy ideas into practical, well-crafted products.</p><p className="body-copy mt-6">My foundations come from hands-on learning through freeCodeCamp and The Odin Project, strengthened by real UI/UX design work in Figma. Tell me what’s tangled.</p><a className="btn secondary mt-6" href="https://github.com/Aura0G" target="_blank" rel="noreferrer">View GitHub <span aria-hidden="true">↗</span></a></div>
         </div>
       </Glow>
-      <section className="process-strip"><div className="shell process-inner"><h2 className="label">How we’d work together</h2><ol>{process.map(([title, text], i) => <li key={title}><span className="label">0{i+1}</span><h3>{title}</h3><p>{text}</p></li>)}</ol></div></section>
+      <section className="process-strip"><div className="shell process-inner"><h2 className="label">How we’d work together</h2><ol>{process.map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ol></div></section>
       <StackSection />
       <Glow id="contact">
         <div className="shell section-block contact-layout">
-          <div><p className="label">Your turn</p><h2 className="display section-title">Got a tangled one?<br />Show <em>me.</em></h2><p className="mb-2 body-copy">Tell me what’s tangled.</p>{contactEmail && <div className="contact-actions"><a className="btn secondary" href={`mailto:${contactEmail}`}>Email me <span aria-hidden="true">↗</span></a><button type="button" className="btn secondary copy-email" onClick={async () => { try { await navigator.clipboard.writeText(contactEmail); setContactCopied(true); window.setTimeout(() => setContactCopied(false), 1800); } catch { setContactCopied(false); } }}><span>{contactCopied ? "Copied" : "Copy email"}</span></button><span className="contact-copied" role="status" aria-live="polite">{contactCopied ? "Copied" : ""}</span></div>}<div className="contact-links">{person.github && <a className="underline-link" href={person.github} target="_blank" rel="noreferrer">GitHub ↗</a>} {person.linkedin && <a className="underline-link" href={person.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>}</div></div>
+          <div><h2 className="display section-title">Got a tangled one?<br />Show <em>me.</em></h2><p className="mb-2 body-copy">Tell me what’s tangled.</p>{contactEmail && <div className="contact-actions"><a className="btn secondary" href={`mailto:${contactEmail}`}>Email me <span aria-hidden="true">↗</span></a><button type="button" className="btn secondary copy-email" onClick={async () => { try { await navigator.clipboard.writeText(contactEmail); setContactCopied(true); window.setTimeout(() => setContactCopied(false), 1800); } catch { setContactCopied(false); } }}><span>{contactCopied ? "Copied" : "Copy email"}</span></button><span className="contact-copied" role="status" aria-live="polite">{contactCopied ? "Copied" : ""}</span></div>}<div className="contact-links">{person.github && <a className="underline-link" href={person.github} target="_blank" rel="noreferrer">GitHub ↗</a>} {person.linkedin && <a className="underline-link" href={person.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>}</div></div>
           <form onSubmit={submit} noValidate className="contact-form" aria-busy={formStatus === "sending"} onInput={() => { if (formStatus !== "idle" && formStatus !== "sending") setFormStatus("idle"); }}>
             <label><span className="label">Your name</span><input required name="name" autoComplete="name" placeholder="Enter your name" /></label>
             <label><span className="label">Your email</span><input required type="email" name="email" autoComplete="email" placeholder="name@example.com" /></label>
