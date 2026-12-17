@@ -6,7 +6,7 @@ const clamp = (n: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
 const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fine = () => matchMedia("(hover: hover) and (pointer: fine)").matches && !reduce();
 const formEndpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT;
-const person = { full: "Khalid Ahmmed" };
+const person = { full: "Khalid Ahmed" };
 const beats = [
   { name: "Look", at: .40, copy: "Step back until I can see the whole problem, not just the symptom you came in with." },
   { name: "Turn", at: .50, copy: "Move around it. Question what everyone assumed. Find the angle where the mess lines up." },

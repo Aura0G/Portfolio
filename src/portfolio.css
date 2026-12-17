@@ -43,8 +43,8 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-event
 .scene.active :is(a,button) { pointer-events: auto; }
 .hero { display: flex; align-items: center; }
 .hero-copy { width: min(51%, 710px); }
-.hero-greeting { margin-bottom: 16px; font-size: 16px; font-weight: 700; }
-.hero h1 { font-size: clamp(52px, min(9.45vw, 15svh), 144px); letter-spacing: -.063em; }
+.hero-greeting { margin-bottom: 16px; font-size: 24px; line-height: 1.25; font-weight: 800; }
+.hero h1 { font-size: 88px; line-height: .92; letter-spacing: -.063em; }
 .hero h1 > span { display: block; width: fit-content; }
 .hero h1 > span:last-child { line-height: .73; margin-top: -.01em; padding-bottom: .13em; }
 .hero h1 em { letter-spacing: -.085em; }
@@ -91,7 +91,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-event
 .footer-inner a { display: inline-flex; min-height: 44px; align-items: center; font-weight: 700; }
 
 @media (max-width: 900px) {
-  .hero h1 { font-size: clamp(49px, 10vw, 96px); }
+  .hero h1 { font-size: 72px; }
   .hero-copy { width: min(58%, 590px); }
 }
 @media (width < 720px) {
@@ -104,8 +104,9 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-event
   .stage-poster { left: 50%; top: 29%; width: 81%; height: 43%; }
   .scene { padding-bottom: 38px; }
   .hero { align-items: end; }
-  .hero-copy { width: 100%; padding-top: 5px; background: var(--paper); }
-  .hero h1 { font-size: clamp(38px,min(10.9vw, 9.4svh),78px); line-height: .92; }
+  .hero-copy { width: 100%; padding-top: 8px; background: var(--paper); }
+  .hero-greeting { margin-bottom: 8px; font-size: 20px; }
+  .hero h1 { font-size: 48px; line-height: .92; }
   .hero h1 > span { display: inline; }
   .hero h1 > span:not(:last-child)::after { content: " "; }
   .hero h1 > span:nth-child(2)::after { content: "\A"; white-space: pre; }
@@ -124,8 +125,8 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-event
   .contact-layout,.process-inner { grid-template-columns: 1fr; }
 }
 @media (max-height: 660px) and (min-width: 720px) {
-  .hero h1 { font-size: clamp(43px, 10.5svh, 100px); }
-  .hero-deck { margin-block: 9px; }
+  .hero h1 { font-size: 72px; }
+  .hero-deck { margin-block: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .narrative { height: auto; }
