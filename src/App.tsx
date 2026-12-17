@@ -240,7 +240,8 @@ function Poster() {
 }
 
 export default function App() {
-  const narrative = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), marker = useRef<HTMLDivElement>(null);
+  const narrative = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), marker = useRef<HTMLButtonElement>(null);
+  const contactHeading = useRef<HTMLHeadingElement>(null), firstContactInput = useRef<HTMLInputElement>(null);
   const meter = useRef<HTMLSpanElement>(null), message = useRef<HTMLSpanElement>(null);
   const input = useRef<StageInput>({ progress: 0, yaw: 0, pitch: 0, px: 0, py: 0, preview: 0 });
   const engine = useRef<{ wake: () => void; dispose: () => void } | null>(null);
@@ -249,6 +250,8 @@ export default function App() {
   const [chapter, setChapter] = useState(0), [beat, setBeat] = useState(0);
   const [ready, setReady] = useState(false), [staticMode, setStaticMode] = useState(reduce);
   const [formStatus, setFormStatus] = useState<"idle" | "sending" | "success" | "error" | "unconfigured">("idle");
+  const [fieldErrors, setFieldErrors] = useState<{ name?: string; email?: string; message?: string }>({});
+  const [pointActive, setPointActive] = useState(false);
   const [contactCopied, setContactCopied] = useState(false);
   const [story, setStory] = useState<{ project: Project; source: HTMLButtonElement } | null>(null);
   const [theme, setTheme] = useState(() => {
@@ -284,7 +287,7 @@ export default function App() {
     return () => { stopped = true; observer.disconnect(); node.removeEventListener("webglcontextlost", lost); engine.current?.dispose(); engine.current = null; };
   }, [staticMode]);
   useEffect(() => {
-    let frame = 0, lastChapter = -1, lastBeat = -1;
+    let frame = 0, lastChapter = -1, lastBeat = -1, lastPointActive = false;
     const update = () => {
       frame = 0;
       if (!narrative.current || !stage.current) return;
@@ -297,6 +300,8 @@ export default function App() {
       if (activeBeat !== lastBeat) { lastBeat = activeBeat; setBeat(activeBeat); }
       const line = Math.min(innerHeight * .4, 240);
       const passed = (id: string) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= line;
+      const pointActive = p >= .6 && activeBeat === 2 && !passed("work");
+      if (pointActive !== lastPointActive) { lastPointActive = pointActive; setPointActive(pointActive); }
       const chapter = passed("contact") ? 5 : passed("about") ? 4 : passed("work") ? 3 : staticMode ? (passed("how") ? 2 : passed("why") ? 1 : 0) : p < .15 ? 0 : p < .35 ? 1 : 2;
       if (chapter !== lastChapter) { lastChapter = chapter; setChapter(chapter); }
       const max = document.documentElement.scrollHeight - innerHeight;
@@ -319,6 +324,14 @@ export default function App() {
     window.scrollTo({ top: Math.ceil(scrollY + r.top + (r.height - stage.current.clientHeight) * (at / .685)), behavior: "smooth" });
   };
   const nav = (id: string) => (e: MouseEvent<HTMLAnchorElement>) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); to(id); };
+  const pointToContact = () => {
+    const contact = document.getElementById("contact");
+    if (!contact) return;
+    contact.scrollIntoView({ behavior: reduce() ? "instant" : "smooth", block: "start" });
+    contactHeading.current?.focus({ preventScroll: true });
+    if (reduce()) requestAnimationFrame(() => firstContactInput.current?.focus({ preventScroll: true }));
+    else window.setTimeout(() => firstContactInput.current?.focus({ preventScroll: true }), 700);
+  };
   const preview = (guided: boolean) => {
     cancelAnimationFrame(raf.current);
     if (reduce()) { if (message.current) message.current.textContent = "There it is."; return; }
@@ -354,9 +367,16 @@ export default function App() {
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget, data = new FormData(form);
-    if (!form.checkValidity() || !String(data.get("name")).trim() || !String(data.get("message")).trim()) {
+    const emailInput = form.elements.namedItem("email") as HTMLInputElement;
+    const errors: { name?: string; email?: string; message?: string } = {};
+    if (!String(data.get("name")).trim()) errors.name = "Enter your name.";
+    if (!String(data.get("email")).trim()) errors.email = "Enter your email address.";
+    else if (!emailInput.validity.valid) errors.email = "Enter a valid email address.";
+    if (!String(data.get("message")).trim()) errors.message = "Tell me what you’d like to work on.";
+    setFieldErrors(errors);
+    if (Object.keys(errors).length) {
       setFormStatus("error");
-      (form.querySelector<HTMLElement>(":invalid") ?? form.querySelector<HTMLElement>(!String(data.get("name")).trim() ? "[name=name]" : "[name=message]"))?.focus();
+      requestAnimationFrame(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
       return;
     }
     if (!formEndpoint) { setFormStatus("unconfigured"); return; }
@@ -364,7 +384,7 @@ export default function App() {
     try {
       const response = await fetch(formEndpoint, { method: "POST", body: data, headers: { Accept: "application/json" } });
       if (!response.ok) throw new Error("Form submission failed");
-      setFormStatus("success"); form.reset();
+      setFormStatus("success"); setFieldErrors({}); form.reset();
     } catch {
       setFormStatus("error");
     }
@@ -399,7 +419,7 @@ export default function App() {
               else if (fine() && e.pointerType === "mouse") { input.current.px = e.clientX / innerWidth * 2 - 1; input.current.py = e.clientY / innerHeight * 2 - 1; engine.current?.wake(); }
             }} onPointerLeave={() => { input.current.px = input.current.py = 0; engine.current?.wake(); }} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={() => { drag.current = null; }}
             onKeyDown={e => { const delta = { ArrowLeft: [0, -5], ArrowRight: [0, 5], ArrowUp: [5, 0], ArrowDown: [-5, 0] }[e.key]; if (delta && input.current.progress < .15 && !staticMode) { e.preventDefault(); rotate(delta[0], delta[1]); } }} />
-          <div className="point-link" ref={marker} aria-hidden="true"><span className="point-dot" /></div>
+          <button type="button" className="point-link" ref={marker} aria-label="Your point: show me your tangle" disabled={!pointActive} inert={!pointActive} onClick={pointToContact}><span className="point-dot" aria-hidden="true" /></button>
           <section className={`shell scene hero ${chapter === 0 ? "active" : ""}`} inert={!staticMode && chapter !== 0} aria-label="Introduction">
             <div className="hero-copy">
               <p className="hero-identity"><strong>{person.full}</strong><span>{person.role}</span></p>
@@ -435,11 +455,12 @@ export default function App() {
       <StackSection />
       <Glow id="contact">
         <div className="shell section-block contact-layout">
-          <div><h2 className="display section-title">Got a tangled one?<br />Show <em>me.</em></h2><p className="mb-2 body-copy">Tell me what’s tangled.</p>{contactEmail && <div className="contact-actions"><a className="btn secondary" href={`mailto:${contactEmail}`}>Email me <span aria-hidden="true">↗</span></a><button type="button" className="btn secondary copy-email" onClick={async () => { try { await navigator.clipboard.writeText(contactEmail); setContactCopied(true); window.setTimeout(() => setContactCopied(false), 1800); } catch { setContactCopied(false); } }}><span>{contactCopied ? "Copied" : "Copy email"}</span></button><span className="contact-copied" role="status" aria-live="polite">{contactCopied ? "Copied" : ""}</span></div>}<div className="contact-links">{person.github && <a className="underline-link" href={person.github} target="_blank" rel="noreferrer">GitHub ↗</a>} {person.linkedin && <a className="underline-link" href={person.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>}</div></div>
-          <form onSubmit={submit} noValidate className="contact-form" aria-busy={formStatus === "sending"} onInput={() => { if (formStatus !== "idle" && formStatus !== "sending") setFormStatus("idle"); }}>
-            <label><span className="label">Your name</span><input required name="name" autoComplete="name" placeholder="Enter your name" /></label>
-            <label><span className="label">Your email</span><input required type="email" name="email" autoComplete="email" placeholder="name@example.com" /></label>
-            <label><span className="label">What’s tangled?</span><textarea required name="message" placeholder="Tell me about the problem" rows={3} /></label>
+          <div><h2 ref={contactHeading} tabIndex={-1} className="display section-title">Got a tangled one?<br />Show <em>me.</em></h2><p className="mb-2 body-copy">Tell me what’s tangled.</p>{contactEmail && <div className="contact-actions"><a className="btn secondary" href={`mailto:${contactEmail}`}>Email me <span aria-hidden="true">↗</span></a><button type="button" className="btn secondary copy-email" onClick={async () => { try { await navigator.clipboard.writeText(contactEmail); setContactCopied(true); window.setTimeout(() => setContactCopied(false), 1800); } catch { setContactCopied(false); } }}><span>{contactCopied ? "Copied" : "Copy email"}</span></button><span className="contact-copied" role="status" aria-live="polite">{contactCopied ? "Copied" : ""}</span></div>}<div className="contact-links">{person.github && <a className="underline-link" href={person.github} target="_blank" rel="noreferrer">GitHub ↗</a>} {person.linkedin && <a className="underline-link" href={person.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>}</div></div>
+          <form onSubmit={submit} noValidate className="contact-form" aria-busy={formStatus === "sending"} onInput={() => { if (formStatus !== "idle" && formStatus !== "sending") setFormStatus("idle"); setFieldErrors({}); }}>
+            <p className="required-note">* Required</p>
+            <label><span className="label">Your name *</span><input ref={firstContactInput} required name="name" autoComplete="name" placeholder="Enter your name" aria-invalid={Boolean(fieldErrors.name)} aria-describedby={fieldErrors.name ? "name-error" : undefined} />{fieldErrors.name && <span id="name-error" className="field-error" role="alert" aria-live="polite">{fieldErrors.name}</span>}</label>
+            <label><span className="label">Your email *</span><input required type="email" name="email" autoComplete="email" placeholder="name@example.com" aria-invalid={Boolean(fieldErrors.email)} aria-describedby={fieldErrors.email ? "email-error" : undefined} />{fieldErrors.email && <span id="email-error" className="field-error" role="alert" aria-live="polite">{fieldErrors.email}</span>}</label>
+            <label><span className="label">What’s tangled? *</span><textarea required name="message" placeholder="Tell me about the problem" rows={3} aria-invalid={Boolean(fieldErrors.message)} aria-describedby={fieldErrors.message ? "message-error" : undefined} />{fieldErrors.message && <span id="message-error" className="field-error" role="alert" aria-live="polite">{fieldErrors.message}</span>}</label>
             <button type="submit" className="btn primary" disabled={formStatus === "sending"} {...magnetic}>{formStatus === "sending" ? "Sending…" : "Send it my way"} <span aria-hidden="true">↗</span></button>
             <p className="form-status" role="status" aria-live="polite">{formStatus === "success" ? "Thanks, your message has been sent. I’ll be in touch." : formStatus === "error" ? "Your message couldn’t be sent. Please try again later." : formStatus === "unconfigured" ? "The contact form isn’t configured yet, so your message wasn’t sent." : formStatus === "sending" ? "Sending your message…" : formEndpoint ? "Your message will be sent securely." : "The contact form isn’t configured yet."}</p>
           </form>
