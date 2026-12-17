@@ -120,7 +120,7 @@ function ProjectCard({ project, open }: { project: Project; open: (event: MouseE
     <div className="project-image"><div className="project-ring" aria-hidden="true" /><span className="status-pill">{project.status}</span></div>
     <h3 className="project-title">{project.title}</h3>
     {project.stack.length > 0 && <p className="project-stack">{project.stack.join(" · ")}</p>}
-    <button type="button" aria-label={`Read story: ${project.title}`} className="card-open underline-link" onClick={open}>Read the story <span aria-hidden="true">↗</span></button>
+    <button type="button" aria-label={`Read the story: ${project.title}`} className="card-open underline-link" onClick={open}>Read the story <span aria-hidden="true">↗</span></button>
   </article>;
 }
 
@@ -300,7 +300,7 @@ export default function App() {
       if (activeBeat !== lastBeat) { lastBeat = activeBeat; setBeat(activeBeat); }
       const line = Math.min(innerHeight * .4, 240);
       const passed = (id: string) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= line;
-      const pointActive = p >= .6 && activeBeat === 2 && !passed("work");
+      const pointActive = staticMode || (p >= .6 && activeBeat === 2 && !passed("work"));
       if (pointActive !== lastPointActive) { lastPointActive = pointActive; setPointActive(pointActive); }
       const chapter = passed("contact") ? 5 : passed("about") ? 4 : passed("work") ? 3 : staticMode ? (passed("how") ? 2 : passed("why") ? 1 : 0) : p < .15 ? 0 : p < .35 ? 1 : 2;
       if (chapter !== lastChapter) { lastChapter = chapter; setChapter(chapter); }
