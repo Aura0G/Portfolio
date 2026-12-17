@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import type { StageInput } from "./staircase";
 import "./portfolio.css";
 
@@ -16,6 +16,12 @@ const process = [
   ["Unpack", "You show me the tangle. I ask the awkward questions."],
   ["Reframe", "We find the angle and agree on what solved means."],
   ["Make", "I build it end to end and explain every decision."],
+];
+const stackGroups = [
+  { title: "Languages", items: ["HTML", "CSS", "JavaScript", "TypeScript", "Python", "Java", "C", "C++", "C#", "PHP", "SQL"] },
+  { title: "Frontend", items: ["React", "Next.js", "Tailwind CSS", "Figma", "UI/UX Design"] },
+  { title: "Backend", items: ["Node.js", "Express", "REST APIs", "PostgreSQL", "MongoDB"] },
+  { title: "Tools", items: ["Git", "GitHub", "VS Code", "Vite", "Three.js"] },
 ];
 const move = (e: PointerEvent<HTMLElement>) => {
   if (!fine() || e.pointerType !== "mouse") return;
@@ -252,10 +258,20 @@ export default function App() {
       </div>
       <Glow id="about" className="about-section">
         <div className="shell section-block about-layout">
-          <div><p className="label">About</p><h2 className="display section-title">The person behind the <em>turn.</em></h2><p className="body-copy">I’m Khalid, a full-stack developer who turns messy ideas into products that work. I care about the whole thing: how it’s built, how it feels, and whether it solves the right problem. Tell me what’s tangled.</p></div>
+          <div><p className="label">About</p><h2 className="display section-title">The person behind the <em>turn.</em></h2><p className="body-copy">I’m Khalid Ahmed, a full-stack developer based in Ethiopia. I’ve spent 2+ years learning and working across design and development, turning messy ideas into practical, well-crafted products.</p><p className="body-copy mt-6">My foundations come from hands-on learning through freeCodeCamp and The Odin Project, strengthened by real UI/UX design work in Figma. Tell me what’s tangled.</p><a className="btn secondary mt-6" href="https://github.com/Aura0G" target="_blank" rel="noreferrer">View GitHub <span aria-hidden="true">↗</span></a></div>
         </div>
       </Glow>
       <section className="process-strip"><div className="shell process-inner"><h2 className="label">How we’d work together</h2><ol>{process.map(([title, text], i) => <li key={title}><span className="label">0{i+1}</span><h3>{title}</h3><p>{text}</p></li>)}</ol></div></section>
+      <section id="stack" className="stack-section" aria-labelledby="stack-title">
+        <div className="shell stack-inner">
+          <div className="stack-heading"><p className="label">Capabilities</p><h2 id="stack-title" className="display section-title">Tools with a <em>point.</em></h2></div>
+          <div className="stack-spline" aria-label="Technology stack">
+            <svg className="stack-lines" viewBox="0 0 760 360" aria-hidden="true" fill="none"><path d="M80 280C172 48 338 56 420 180S620 344 680 82"/><path d="M46 156C188 344 366 288 470 144S598 42 714 220"/><circle cx="420" cy="180" r="48"/><circle cx="420" cy="180" r="68"/></svg>
+            <div className="stack-core" aria-hidden="true"><span>Khalid</span><span>Ahmed</span></div>
+            <div className="stack-groups">{stackGroups.map((group, groupIndex) => <div className="stack-group" key={group.title} style={{ "--group-index": groupIndex } as CSSProperties}><h3>{group.title}</h3><div className="stack-items">{group.items.map((item, itemIndex) => <span className="stack-item" key={item} style={{ "--item-index": itemIndex } as CSSProperties}>{item}</span>)}</div></div>)}</div>
+          </div>
+        </div>
+      </section>
       <Glow id="contact">
         <div className="shell section-block contact-layout">
           <div><p className="label">Your turn</p><h2 className="display section-title">Got a tangled one?<br />Show <em>me.</em></h2><p className="mb-2 body-copy">Start a conversation with Khalid.</p></div>
