@@ -410,13 +410,15 @@ export default function App() {
             </div>
           </section>
           <section id="why" className={`shell scene why ${chapter === 1 ? "active" : ""}`} inert={!staticMode && chapter !== 1}>
-            <div className="paper-copy"><h2 className="display">Most problems aren’t hard. They’re just seen from the <em>wrong side.</em></h2><p>I don’t think problems are hard so much as badly framed. Change where you stand and the solution gets simpler, faster, and cheaper to build.</p></div>
+            <div className="why-copy paper-copy"><h2 className="display">Most problems aren’t hard. They’re just seen from the <em>wrong side.</em></h2><p>I don’t think problems are hard so much as badly framed. Change where you stand and the solution gets simpler, faster, and cheaper to build.</p></div>
           </section>
           <section id="how" className={`shell scene how ${chapter === 2 ? "active" : ""}`} inert={!staticMode && chapter !== 2}>
-            <div className="how-head paper-copy"><h2 className="display">Change the <em>question.</em></h2></div>
             <a className="how-contact-link" href="#contact" onClick={nav("contact")}>Show me your tangle <span aria-hidden="true">↓</span></a>
-            <div className="beats" role="group" aria-label="Look, Turn, Build">{beats.map((item, i) => <button key={item.name} type="button" className={`beat ${beat === i ? "current" : ""}`} aria-pressed={beat === i} onClick={() => { setBeat(i); jump(item.at); }} {...magnetic}><span className="label">0{i+1}</span><strong>{item.name}</strong></button>)}</div>
-            <p className="beat-copy" aria-live="polite">{beats[beat].copy}</p>
+            <div className="how-copy">
+              <div className="how-head paper-copy"><h2 className="display">Change the <em>question.</em></h2></div>
+              <div className="beats" role="group" aria-label="Look, Turn, Build">{beats.map((item, i) => <button key={item.name} type="button" className={`beat ${beat === i ? "current" : ""}`} aria-pressed={beat === i} onClick={() => { setBeat(i); jump(item.at); }} {...magnetic}><span className="label">0{i+1}</span><strong>{item.name}</strong></button>)}</div>
+              <p className="beat-copy" aria-live="polite">{beats[beat].copy}</p>
+            </div>
           </section>
         </div>
       </div>

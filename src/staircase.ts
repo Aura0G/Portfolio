@@ -210,9 +210,9 @@ export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, mar
     target.set(0, 0, 0);
     camera.lookAt(target);
     const narrow = canvas.clientWidth < 720;
-    const heroShift = 1 - smooth((p - .14) / .25);
+    const compositionShift = 1 - smooth((p - .54) / .075);
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    camera.setViewOffset(w, h, narrow ? 0 : -w * .205 * heroShift, narrow ? h * .17 * heroShift : 0, w, h);
+    camera.setViewOffset(w, h, narrow ? 0 : -w * .2 * compositionShift, narrow ? h * .22 * compositionShift : 0, w, h);
     heroRef = hero;
     timeRef = time;
     const frameStart = performance.now();
