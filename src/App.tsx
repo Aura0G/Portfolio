@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
-import { SiCss, SiExpress, SiFigma, SiGit, SiGithub, SiHtml5, SiJavascript, SiMysql, SiNextdotjs, SiNodedotjs, SiPostgresql, SiReact, SiSwagger, SiTailwindcss, SiTypescript } from "react-icons/si";
+import { SiCss, SiExpress, SiFigma, SiFlutter, SiGit, SiGithub, SiHtml5, SiJavascript, SiMysql, SiNextdotjs, SiNodedotjs, SiPostgresql, SiReact, SiSwagger, SiTailwindcss, SiTypescript, SiWebgl } from "react-icons/si";
 import type { IconType } from "react-icons";
 import { stackEntries, type StackEntry } from "./data/stack";
 import { person } from "./data/person";
@@ -141,6 +141,8 @@ const stackIcons: Record<string, { Icon: IconType; brand: string }> = {
   typescript: { Icon: SiTypescript, brand: "#3178C6" },
   next: { Icon: SiNextdotjs, brand: "#17140F" },
   tailwind: { Icon: SiTailwindcss, brand: "#087EA4" },
+  webgl: { Icon: SiWebgl, brand: "#990000" },
+  flutter: { Icon: SiFlutter, brand: "#087EA4" },
 };
 
 function StackSection() {
@@ -199,10 +201,10 @@ function StackSection() {
     <div className="shell stack-inner">
       <p className="label">Technology</p>
       <h2 id="stack-title" className="display section-title">Tools with a <em>point.</em></h2>
-      <p className="stack-subline">My focus is the modern JavaScript stack: React, Next.js, TypeScript and Node. Here is what I build with and what I am learning.</p>
+      <p className="stack-subline">My focus is the modern JavaScript stack: React, Next.js, TypeScript and Node. I’m now moving toward 3D on the web.</p>
       <div className="stack-groups">
         {renderGroup("I build with", "build")}
-        {renderGroup("I’m learning", "learning")}
+        {renderGroup("Where I’m heading", "heading")}
       </div>
       {detail && <div id={`stack-detail-${detail.iconKey}`} className="stack-detail" role="region" aria-live="polite">
         <p className="label">{detail.name}</p>
@@ -221,7 +223,7 @@ function Poster() {
     q.addEventListener("change", sync);
     return () => q.removeEventListener("change", sync);
   }, []);
-  const count = mobile ? 8 : 14;
+  const count = mobile ? 6 : 10;
   const curves = useMemo(() => Array.from({ length: count }, (_, i) => {
     const phase = i * .39;
     return Array.from({ length: 110 }, (_, n) => {
@@ -302,8 +304,8 @@ export default function App() {
       if (meter.current) meter.current.style.transform = `scaleX(${max ? clamp(scrollY / max) : 0})`;
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-    update(); window.addEventListener("scroll", schedule, { passive: true }); window.addEventListener("resize", schedule);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener("scroll", schedule); window.removeEventListener("resize", schedule); };
+    update(); window.addEventListener("scroll", schedule, { passive: true }); window.addEventListener("resize", schedule); window.addEventListener("pageshow", schedule);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("scroll", schedule); window.removeEventListener("resize", schedule); window.removeEventListener("pageshow", schedule); };
   }, [staticMode]);
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
 
@@ -398,7 +400,7 @@ export default function App() {
               else if (fine() && e.pointerType === "mouse") { input.current.px = e.clientX / innerWidth * 2 - 1; input.current.py = e.clientY / innerHeight * 2 - 1; engine.current?.wake(); }
             }} onPointerLeave={() => { input.current.px = input.current.py = 0; engine.current?.wake(); }} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={() => { drag.current = null; }}
             onKeyDown={e => { const delta = { ArrowLeft: [0, -5], ArrowRight: [0, 5], ArrowUp: [5, 0], ArrowDown: [-5, 0] }[e.key]; if (delta && input.current.progress < .15 && !staticMode) { e.preventDefault(); rotate(delta[0], delta[1]); } }} />
-          <div className="point-link" ref={marker}><span className="point-dot" aria-hidden="true" /><span>Your point</span></div>
+          <div className="point-link" ref={marker} aria-hidden="true"><span className="point-dot" /></div>
           <section className={`shell scene hero ${chapter === 0 ? "active" : ""}`} inert={!staticMode && chapter !== 0} aria-label="Introduction">
             <div className="hero-copy">
               <p className="hero-identity"><strong>{person.full}</strong><span>{person.role}</span></p>
@@ -413,8 +415,9 @@ export default function App() {
           </section>
           <section id="how" className={`shell scene how ${chapter === 2 ? "active" : ""}`} inert={!staticMode && chapter !== 2}>
             <div className="how-head paper-copy"><p className="label">How</p><h2 className="display">Change the <em>question.</em></h2></div>
-            <button type="button" className="btn primary final-tangle-button" onClick={() => to("contact", true)}>Show me your tangle <span aria-hidden="true">↓</span></button>
-            <div className="beats">{beats.map((item, i) => <div key={item.name} className={`beat ${beat === i ? "current" : ""}`}><button type="button" aria-pressed={beat === i} onClick={() => jump(item.at)} {...magnetic}><span className="label">0{i+1}</span><strong>{item.name}</strong><span aria-hidden="true">↗</span></button><p>{item.copy}</p></div>)}</div>
+            <a className="how-contact-link" href="#contact" onClick={nav("contact")}>Show me your tangle <span aria-hidden="true">↓</span></a>
+            <div className="beats" role="group" aria-label="Look, Turn, Build">{beats.map((item, i) => <button key={item.name} type="button" className={`beat ${beat === i ? "current" : ""}`} aria-pressed={beat === i} onClick={() => { setBeat(i); jump(item.at); }} {...magnetic}><span className="label">0{i+1}</span><strong>{item.name}</strong></button>)}</div>
+            <p className="beat-copy" aria-live="polite">{beats[beat].copy}</p>
           </section>
         </div>
       </div>

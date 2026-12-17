@@ -15,7 +15,7 @@ export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, mar
   const fog = new T.Fog(new T.Color(), 8, 36);
   scene.fog = fog;
   const ink = new T.Color(), accent = new T.Color();
-  const stepMaterial = new T.MeshBasicMaterial({ fog: true });
+  const stepMaterial = new T.MeshBasicMaterial({ fog: true, transparent: true, depthWrite: false, opacity: .18 });
   const stepMesh = new T.Mesh(new T.BufferGeometry(), stepMaterial);
   stepMesh.frustumCulled = false;
   scene.add(stepMesh);
@@ -32,7 +32,7 @@ export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, mar
   let pointCount = mobile.matches ? 32 : 48;
 
   function tangleHome(strand: number, point: number) {
-    const count = mobile.matches ? 8 : 14;
+    const count = mobile.matches ? 6 : 10;
     const phase = strand * Math.PI * 2 / count;
     const seed = strand * 1.618 + 2.31;
     const t = point / (pointCount - 1);
@@ -49,7 +49,7 @@ export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, mar
   function buildStrands() {
     strands.forEach(({ geometry, line }) => { scene.remove(line); line.geometry.dispose(); (line.material as LineMaterial).dispose(); geometry.dispose(); });
     strands = [];
-    const strandCount = mobile.matches ? 8 : 14;
+    const strandCount = mobile.matches ? 6 : 10;
     for (let s = 0; s < strandCount; s++) {
       const positions: T.Vector3[] = [], previous: T.Vector3[] = [], tangle: T.Vector3[] = [], helix: T.Vector3[] = [];
       const phase = s * Math.PI * 2 / strandCount;
@@ -79,7 +79,7 @@ export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, mar
     const parts: T.BufferGeometry[] = [];
     for (let i = 0; i < 24; i++) {
       const t = i / 23, angle = t * Math.PI * 4;
-      const step = new T.BoxGeometry(1.5, .03, .08, 6, 1, 1);
+      const step = new T.BoxGeometry(1.25, .018, .06, 6, 1, 1);
       step.rotateY(-angle);
       step.translate(1.72 * Math.cos(angle), (t - .5) * 9, 1.72 * Math.sin(angle));
       parts.push(step);
@@ -151,7 +151,9 @@ export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, mar
           const left = rope.positions[p - 1], right = rope.positions[p];
           const dx = right.x - left.x, dy = right.y - left.y, dz = right.z - left.z;
           const distance = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
-          const target = .18;
+          const tangleLength = rope.tangleHome[p].distanceTo(rope.tangleHome[p - 1]);
+          const helixLength = rope.helixHome[p].distanceTo(rope.helixHome[p - 1]);
+          const target = T.MathUtils.lerp(tangleLength, helixLength, smooth(resolve));
           const correction = (distance - target) / distance * .5;
           const cx = dx * correction, cy = dy * correction, cz = dz * correction;
           left.x += cx; left.y += cy; left.z += cz;
@@ -195,6 +197,7 @@ export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, mar
     const swing = smooth((p - .405) / .21);
     const project = Math.max(smooth((swing - .65) / .35), preview);
     stepMaterial.color.copy(ink).lerp(accent, resolve);
+    stepMaterial.opacity = .18 + resolve * .72;
     dot.material.color.copy(accent);
     dot.visible = resolve > .985 && swing > .98;
     orbit.getPoint(clamp(p / .615), camera.position);
