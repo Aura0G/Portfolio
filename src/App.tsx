@@ -422,7 +422,7 @@ export default function App() {
           <button type="button" className="point-link" ref={marker} aria-label="Your point: show me your tangle" disabled={!pointActive} inert={!pointActive} onClick={pointToContact}><span className="point-dot" aria-hidden="true" /></button>
           <section className={`shell scene hero ${chapter === 0 ? "active" : ""}`} inert={!staticMode && chapter !== 0} aria-label="Introduction">
             <div className="hero-copy">
-              <p className="hero-identity"><strong>{person.full}</strong><span>{person.role}</span></p>
+              <p className="hero-identity"><span>Hi, I’m </span><strong>{person.full}</strong><span>, a {person.role.toLowerCase()}</span></p>
               <h1 className="display"><span>Same</span><span>problem.</span><span>Different</span><span><em>angle.</em></span></h1>
               <p className="hero-deck">I turn messy problems into simple products.</p>
               <div className="flex flex-wrap gap-2.5"><a href="#how" onClick={nav("how")} className="btn primary" {...magnetic}>How I work <span aria-hidden="true">↗</span></a><button className="btn secondary" {...magnetic} onClick={() => preview(true)}>Find the angle <span aria-hidden="true">↻</span></button></div>
