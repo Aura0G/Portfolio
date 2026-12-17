@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import { SiCss, SiExpress, SiFigma, SiGit, SiGithub, SiHtml5, SiJavascript, SiMysql, SiNextdotjs, SiNodedotjs, SiPostgresql, SiReact, SiSwagger, SiTailwindcss, SiTypescript } from "react-icons/si";
+import type { IconType } from "react-icons";
+import { stackEntries, type StackEntry } from "./data/stack";
 import type { StageInput } from "./staircase";
 import "./portfolio.css";
 
@@ -49,12 +52,7 @@ const projects = [
   },
 ];
 type Project = typeof projects[number];
-const stackGroups = [
-  { title: "Languages", items: ["HTML", "CSS", "JavaScript", "TypeScript", "Python", "Java", "C", "C++", "C#", "PHP", "SQL"] },
-  { title: "Frontend", items: ["React", "Next.js", "Tailwind CSS", "Figma", "UI/UX Design"] },
-  { title: "Backend", items: ["Node.js", "Express", "REST APIs", "PostgreSQL", "MongoDB"] },
-  { title: "Tools", items: ["Git", "GitHub", "VS Code", "Vite", "Three.js"] },
-];
+
 const move = (e: PointerEvent<HTMLElement>) => {
   if (!fine() || e.pointerType !== "mouse") return;
   const el = e.currentTarget, box = el.getBoundingClientRect();
@@ -124,6 +122,94 @@ function ProjectCard({ project, open }: { project: Project; open: (event: MouseE
     {project.stack.length > 0 && <p className="project-stack">{project.stack.join(" · ")}</p>}
     <button type="button" aria-label={`Read the story, project ${project.no}`} className="card-open underline-link" onClick={open}>Read the story <span aria-hidden="true">↗</span></button>
   </article>;
+}
+
+const stackIcons: Record<string, { Icon: IconType; brand: string }> = {
+  html: { Icon: SiHtml5, brand: "#E34F26" },
+  css: { Icon: SiCss, brand: "#264DE4" },
+  javascript: { Icon: SiJavascript, brand: "#A47900" },
+  react: { Icon: SiReact, brand: "#087EA4" },
+  node: { Icon: SiNodedotjs, brand: "#3C873A" },
+  express: { Icon: SiExpress, brand: "#17140F" },
+  sql: { Icon: SiMysql, brand: "#00618A" },
+  postgresql: { Icon: SiPostgresql, brand: "#336791" },
+  git: { Icon: SiGit, brand: "#F05032" },
+  github: { Icon: SiGithub, brand: "#17140F" },
+  figma: { Icon: SiFigma, brand: "#A259FF" },
+  rest: { Icon: SiSwagger, brand: "#397A08" },
+  typescript: { Icon: SiTypescript, brand: "#3178C6" },
+  next: { Icon: SiNextdotjs, brand: "#17140F" },
+  tailwind: { Icon: SiTailwindcss, brand: "#087EA4" },
+};
+
+function StackSection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [openName, setOpenName] = useState<string | null>(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        section.dataset.visible = "true";
+        observer.disconnect();
+      }
+    }, { threshold: .18 });
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!openName) return;
+    const close = (event: KeyboardEvent) => { if (event.key === "Escape") setOpenName(null); };
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [openName]);
+
+  const renderGroup = (title: string, tier: StackEntry["tier"]) => {
+    const entries = stackEntries.filter(entry => entry.tier === tier);
+    return <section className="stack-group" aria-labelledby={`stack-${tier}`}>
+      <h3 id={`stack-${tier}`} className="stack-group-title">{title}</h3>
+      <div className="stack-grid">{entries.map((entry, index) => {
+        const icon = stackIcons[entry.iconKey];
+        const Icon = icon.Icon;
+        const open = openName === entry.name;
+        const panelId = `stack-detail-${entry.iconKey}`;
+        return <button
+          type="button"
+          className="stack-tile"
+          key={entry.name}
+          style={{ "--tile-index": index, "--brand": icon.brand } as CSSProperties}
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpenName(open ? null : entry.name)}
+        >
+          <span className="stack-ripple" aria-hidden="true" />
+          <Icon className="stack-icon" aria-hidden="true" />
+          <span className="stack-name">{entry.name}</span>
+        </button>;
+      })}</div>
+    </section>;
+  };
+
+  const detail = openName ? stackEntries.find(entry => entry.name === openName && entry.usedFor) : undefined;
+
+  return <section id="stack" ref={sectionRef} className="stack-section" aria-labelledby="stack-title">
+    <div className="shell stack-inner">
+      <p className="label">Technology</p>
+      <h2 id="stack-title" className="display section-title">Tools with a <em>point.</em></h2>
+      <p className="stack-subline">My focus is the modern JavaScript stack: React, Next.js, TypeScript and Node. Here is what I build with and what I am learning.</p>
+      <div className="stack-groups">
+        {renderGroup("I build with", "build")}
+        {renderGroup("I’m learning", "learning")}
+      </div>
+      {detail && <div id={`stack-detail-${detail.iconKey}`} className="stack-detail" role="region" aria-live="polite">
+        <p className="label">{detail.name}</p>
+        {detail.usedFor && <div><h3>What I use it for</h3><p>{detail.usedFor}</p></div>}
+        {detail.usedIn && <div><h3>Where I’ve used it</h3><a className="underline-link" href="#work">{detail.usedIn} <span aria-hidden="true">↗</span></a></div>}
+      </div>}
+    </div>
+  </section>;
 }
 
 function Poster() {
@@ -339,16 +425,7 @@ export default function App() {
         </div>
       </Glow>
       <section className="process-strip"><div className="shell process-inner"><h2 className="label">How we’d work together</h2><ol>{process.map(([title, text], i) => <li key={title}><span className="label">0{i+1}</span><h3>{title}</h3><p>{text}</p></li>)}</ol></div></section>
-      <section id="stack" className="stack-section" aria-labelledby="stack-title">
-        <div className="shell stack-inner">
-          <div className="stack-heading"><p className="label">Capabilities</p><h2 id="stack-title" className="display section-title">Tools with a <em>point.</em></h2></div>
-          <div className="stack-spline" aria-label="Technology stack">
-            <svg className="stack-lines" viewBox="0 0 760 360" aria-hidden="true" fill="none"><path d="M80 280C172 48 338 56 420 180S620 344 680 82"/><path d="M46 156C188 344 366 288 470 144S598 42 714 220"/><circle cx="420" cy="180" r="48"/><circle cx="420" cy="180" r="68"/></svg>
-            <div className="stack-core" aria-hidden="true"><span>Khalid</span><span>Ahmed</span></div>
-            <div className="stack-groups">{stackGroups.map((group, groupIndex) => <div className="stack-group" key={group.title} style={{ "--group-index": groupIndex } as CSSProperties}><h3>{group.title}</h3><div className="stack-items">{group.items.map((item, itemIndex) => <span className="stack-item" key={item} style={{ "--item-index": itemIndex } as CSSProperties}>{item}</span>)}</div></div>)}</div>
-          </div>
-        </div>
-      </section>
+      <StackSection />
       <Glow id="contact">
         <div className="shell section-block contact-layout">
           <div><p className="label">Your turn</p><h2 className="display section-title">Got a tangled one?<br />Show <em>me.</em></h2><p className="mb-2 body-copy">Start a conversation with Khalid.</p></div>

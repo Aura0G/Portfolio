@@ -89,20 +89,31 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-event
 .glow-area { background: var(--paper); }
 .stack-section { border-block: 1px solid var(--hairline); background: var(--card); overflow: hidden; }
 .stack-inner { padding-block: 64px 80px; }
-.stack-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; }
-.stack-heading .section-title { width: min(720px, 70%); margin-bottom: 24px; }
-.stack-spline { position: relative; min-height: 520px; display: grid; place-items: center; }
-.stack-lines { position: absolute; inset: 0; width: 100%; height: 100%; stroke: var(--accent); stroke-width: 1; opacity: .32; animation: stack-drift 12s ease-in-out infinite alternate; }
-.stack-lines circle { fill: none; stroke-dasharray: 4 8; }
-.stack-core { position: absolute; z-index: 2; display: grid; place-items: center; width: 136px; aspect-ratio: 1; border: 1px solid var(--accent); border-radius: 50%; background: var(--paper); color: var(--accent); text-align: center; font-size: 20px; font-weight: 800; line-height: 1.1; box-shadow: 0 0 0 16px color-mix(in srgb, var(--accent) 6%, transparent); }
-.stack-groups { position: relative; z-index: 3; width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: 16px; }
-.stack-group { min-width: 0; padding: 16px; border-block-start: 1px solid var(--hairline); background: color-mix(in srgb, var(--card) 88%, transparent); animation: stack-rise .7s var(--ease) both; animation-delay: calc(var(--group-index) * 80ms); }
-.stack-group h3 { margin-bottom: 12px; font-size: 16px; font-weight: 800; }
-.stack-items { display: flex; flex-wrap: wrap; gap: 8px; }
-.stack-item { min-height: 32px; display: inline-flex; align-items: center; padding: 4px 8px; border: 1px solid var(--hairline); border-radius: 2px; background: var(--paper); font-size: 13px; font-weight: 700; animation: stack-node 2.8s ease-in-out infinite alternate; animation-delay: calc(var(--item-index) * 90ms); }
-@keyframes stack-drift { from { transform: scale(.98) rotate(-1deg); } to { transform: scale(1.02) rotate(1deg); } }
-@keyframes stack-rise { from { opacity: 0; transform: translateY(16px); } }
-@keyframes stack-node { to { border-color: color-mix(in srgb, var(--accent) 64%, var(--hairline)); transform: translateY(-2px); } }
+.stack-subline { max-width: 760px; font-size: clamp(17px, 1.5vw, 20px); line-height: 1.5; }
+.stack-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; margin-top: 40px; }
+.stack-group { min-width: 0; }
+.stack-group-title { margin-bottom: 16px; font-size: 20px; font-weight: 800; }
+.stack-grid { display: grid; grid-template-columns: repeat(6, minmax(72px, 1fr)); gap: 8px; }
+.stack-tile { position: relative; isolation: isolate; min-width: 44px; min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; overflow: hidden; border: 1px solid var(--hairline); border-radius: 4px; background: var(--card); color: var(--ink); opacity: 0; transform: translateY(8px); transition: transform 200ms ease-out, box-shadow 200ms ease-out, background-color 200ms ease-out, opacity 300ms ease-out; }
+.stack-section[data-visible="true"] .stack-tile { opacity: 1; transform: translateY(0); transition-delay: calc(var(--tile-index) * 35ms); }
+.stack-icon { width: 28px; height: 28px; color: var(--ink); transition: color 200ms ease-out, transform 200ms ease-out; }
+.stack-name { position: relative; max-width: 100%; font-size: 13px; line-height: 1.2; font-weight: 800; text-align: center; }
+.stack-name::after { content: ""; position: absolute; inset: auto 0 -4px; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 200ms ease-out; }
+.stack-ripple { position: absolute; z-index: -1; width: 12px; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--accent) 20%, transparent); opacity: 0; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(1); }
+.stack-tile:active { transform: scale(.96); }
+.stack-tile:active .stack-ripple { animation: stack-ripple 280ms ease-out; }
+.stack-tile[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+.stack-tile:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.stack-detail { display: grid; grid-template-columns: 120px minmax(0, 1fr) minmax(0, 1fr); gap: 24px; margin-top: 32px; border: 1px solid var(--hairline); border-radius: 4px; padding: 24px; background: var(--paper); animation: stack-detail-in 200ms ease-out both; }
+.stack-detail h3 { margin-bottom: 8px; font-size: 16px; font-weight: 800; }
+.stack-detail p, .stack-detail a { max-width: 480px; font-size: 15px; line-height: 1.5; }
+@keyframes stack-detail-in { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes stack-ripple { 0% { opacity: .8; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(9); } }
+@media (hover: hover) and (pointer: fine) {
+  .stack-tile:hover { transform: translateY(-4px); background: #FFFFFF; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); }
+  .stack-tile:hover .stack-icon, .stack-tile:focus-visible .stack-icon { color: var(--brand); }
+  .stack-tile:hover .stack-name::after, .stack-tile:focus-visible .stack-name::after { transform: scaleX(1); }
+}
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .glow-area[data-glow] { background: radial-gradient(440px circle at var(--gx,50%) var(--gy,50%), color-mix(in srgb,var(--accent) var(--glow),transparent),transparent), var(--paper); }
 }
@@ -124,6 +135,9 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-event
 .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 20px; padding-block: 16px; }
 .footer-inner a { display: inline-flex; min-height: 44px; align-items: center; font-weight: 700; }
 
+@media (max-width: 900px) and (min-width: 721px) {
+  .stack-grid { grid-template-columns: repeat(4, minmax(72px, 1fr)); }
+}
 @media (max-width: 900px) {
   .hero h1 { font-size: 72px; }
   .hero-copy { width: min(58%, 590px); }
@@ -161,20 +175,19 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-event
   .story-field { grid-template-columns: 1fr; gap: 8px; }
   .story-title { font-size: 48px; }
   .stack-inner { padding-block: 48px 56px; }
-  .stack-heading { display: block; }
-  .stack-heading .section-title { width: 100%; font-size: 48px; }
-  .stack-spline { min-height: 0; display: block; }
-  .stack-lines { height: 240px; opacity: .18; }
-  .stack-core { position: relative; width: 96px; margin: 8px auto 24px; font-size: 16px; }
-  .stack-groups { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .stack-group { padding: 12px 8px; }
-  .stack-item { min-height: 32px; font-size: 12px; }
+  .stack-groups { grid-template-columns: 1fr; gap: 32px; }
+  .stack-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stack-tile { min-height: 88px; }
+  .stack-detail { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
 }
 @media (max-height: 660px) and (min-width: 720px) {
   .hero h1 { font-size: 72px; }
   .hero-deck { margin-block: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .stack-tile, .stack-section[data-visible="true"] .stack-tile, .stack-detail { opacity: 1; transform: none; transition: none; animation: none; }
+  .stack-tile:active { transform: none; }
+  .stack-ripple { display: none; }
   .narrative { height: auto; }
   .stage { position: relative; height: auto; overflow: clip; }
   .stage .scene { position: relative; visibility: visible; opacity: 1; }
