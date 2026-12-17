@@ -38,7 +38,6 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-event
 .point-link { position: absolute; left: 50%; top: 50%; z-index: 5; transform: translate(10%, -50%); min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 6px 9px; border: 1px solid var(--hairline); background: var(--card); font-size: 14px; font-weight: 700; opacity: 0; }
 .point-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--accent); animation: point-pulse 1.8s ease-out infinite; }
 @keyframes point-pulse { 0%,100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 38%, transparent); } 50% { box-shadow: 0 0 0 6px transparent; } }
-.point-link::before { content: ""; width: 25px; height: 25px; position: absolute; top: 50%; right: 100%; translate: 0 -50%; background: radial-gradient(circle, color-mix(in srgb,var(--accent) 42%,transparent),transparent 70%); pointer-events: none; }
 .point-link[inert] { pointer-events: none; }
 .scene { position: absolute; inset: 0; z-index: 2; padding-block: calc(var(--bar) + 24px) 56px; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .26s var(--ease), visibility .26s; }
 .scene.active { opacity: 1; visibility: visible; }
