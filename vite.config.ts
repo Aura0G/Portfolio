@@ -7,6 +7,8 @@ import path from "node:path";
 import siteConfiguration from "./.figma/make/site.json";
 import { person } from "./src/data/person.ts";
 
+const siteUrl = (process.env.VITE_SITE_URL || "http://localhost:8443").replace(/\/+$/, "");
+
 // Vite config — https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   // .figma/make/deploy-preview passes `--mode development` for cached-preview builds.
@@ -127,7 +129,7 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
     transformIndexHtml: {
       order: "pre",
       handler(html) {
-        let result = html.replaceAll("{{PERSON_FULL}}", person.full).replaceAll("{{PERSON_ROLE}}", person.role);
+        let result = html.replaceAll("{{PERSON_FULL}}", person.full).replaceAll("{{PERSON_ROLE}}", person.role).replaceAll("{{SITE_URL}}", siteUrl);
         result = replaceHtmlCommentSlot(result, "figma:lang", language);
         result = replaceHtmlCommentSlot(result, "figma:title", escapeHtmlText(title));
         result = replaceHtmlCommentSlot(result, "figma:head-start", headStart);
