@@ -17,6 +17,38 @@ const process = [
   ["Reframe", "We find the angle and agree on what solved means."],
   ["Make", "I build it end to end and explain every decision."],
 ];
+const projects = [
+  {
+    no: "01",
+    title: "This portfolio",
+    status: "Live",
+    stack: ["React", "TypeScript", "Vite", "Three.js"],
+    problem: "A portfolio needed to show how I think, not only list what I can use.",
+    angle: "Turn the thinking process into a visual journey: look, turn, build.",
+    built: "A responsive Three.js staircase, scroll-led narrative, and accessible project-story flow.",
+    story: "How do you show someone how you think?",
+    repo: "https://github.com/Aura0G/Portfolio",
+  },
+  {
+    no: "02",
+    title: "Booking system for local businesses",
+    status: "Pilot in progress",
+    stack: [] as string[],
+    problem: "Local businesses need a clearer way to manage bookings.",
+    angle: "Design the scheduling flow around the people using it every day.",
+    built: "The booking concept is currently being piloted.",
+  },
+  {
+    no: "03",
+    title: "Developer recall tool",
+    status: "In progress",
+    stack: [] as string[],
+    problem: "Developers need a faster way to retrieve and reuse what they have learned.",
+    angle: "Make recall part of the regular development workflow.",
+    built: "The tool is currently being developed.",
+  },
+];
+type Project = typeof projects[number];
 const stackGroups = [
   { title: "Languages", items: ["HTML", "CSS", "JavaScript", "TypeScript", "Python", "Java", "C", "C++", "C#", "PHP", "SQL"] },
   { title: "Frontend", items: ["React", "Next.js", "Tailwind CSS", "Figma", "UI/UX Design"] },
@@ -54,6 +86,46 @@ function Glow({ className = "", children, id }: { className?: string; children: 
   return <section ref={ref} id={id} tabIndex={id ? -1 : undefined} className={`glow-area ${className}`} onPointerMove={track} onPointerLeave={e => delete e.currentTarget.dataset.glow}>{children}</section>;
 }
 
+function Story({ project, source, close }: { project: Project; source: HTMLButtonElement; close: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    document.body.style.overflow = "hidden";
+    dialog.showModal();
+    closeRef.current?.focus();
+    return () => {
+      dialog.close();
+      document.body.style.overflow = "";
+      source.focus({ preventScroll: true });
+    };
+  }, [source]);
+  return <dialog ref={ref} aria-modal="true" aria-labelledby="story-title" className="story" onCancel={e => { e.preventDefault(); close(); }}>
+    <div className="shell story-inner">
+      <div className="story-toolbar"><p className="label">Project / {project.no}</p><button ref={closeRef} type="button" className="btn secondary" onClick={close}>Close <span aria-hidden="true">×</span></button></div>
+      <div className="story-heading"><p className="label">{project.status}</p><h2 id="story-title" className="display story-title"><span>{project.title}</span></h2></div>
+      {project.problem && <div className="story-field"><h3>Problem</h3><p>{project.problem}</p></div>}
+      {project.angle && <div className="story-field"><h3>My angle</h3><p>{project.angle}</p></div>}
+      {project.built && <div className="story-field"><h3>What I built so far</h3><p>{project.built}</p></div>}
+      {project.status && <div className="story-field"><h3>Status</h3><p>{project.status}</p></div>}
+      {project.stack.length > 0 && <div className="story-field"><h3>Stack</h3><p>{project.stack.join(" · ")}</p></div>}
+      {"story" in project && project.story && <p className="story-link-label">Story: {project.story}</p>}
+      {"repo" in project && project.repo && <a className="btn secondary" href={project.repo} target="_blank" rel="noreferrer">Source repository <span aria-hidden="true">↗</span></a>}
+    </div>
+  </dialog>;
+}
+
+function ProjectCard({ project, open }: { project: Project; open: (event: MouseEvent<HTMLButtonElement>) => void }) {
+  return <article className="project-card">
+    <div className="project-image"><div className="project-ring" aria-hidden="true" /><span className="status-pill">{project.status}</span></div>
+    <p className="label">Project / {project.no}</p>
+    <h3 className="project-title">{project.title}</h3>
+    {project.stack.length > 0 && <p className="project-stack">{project.stack.join(" · ")}</p>}
+    <button type="button" aria-label={`Read the story, project ${project.no}`} className="card-open underline-link" onClick={open}>Read the story <span aria-hidden="true">↗</span></button>
+  </article>;
+}
+
 function Poster() {
   const [mobile, setMobile] = useState(() => matchMedia("(width < 600px)").matches);
   useEffect(() => {
@@ -89,6 +161,7 @@ export default function App() {
   const [chapter, setChapter] = useState(0), [beat, setBeat] = useState(0);
   const [ready, setReady] = useState(false), [staticMode, setStaticMode] = useState(reduce);
   const [formStatus, setFormStatus] = useState<"idle" | "sending" | "success" | "error" | "unconfigured">("idle");
+  const [story, setStory] = useState<{ project: Project; source: HTMLButtonElement } | null>(null);
   const [theme, setTheme] = useState(() => {
     try { const saved = localStorage.getItem("khalid-theme"); if (saved === "dark" || saved === "light") return saved; } catch { /* Session-only fallback */ }
     return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
@@ -211,7 +284,7 @@ export default function App() {
     <header className="topbar">
       <div className="shell header-inner">
         <a className="wordmark underline-link" href="#top" onClick={nav("top")}><span className="brand-icon" aria-hidden="true">↳</span> Khalid<span className="brand-period">.</span></a>
-        {chapter !== 0 && <nav className="mini-nav" aria-label="Portfolio sections">{[["about", "About", 4], ["contact", "Contact", 5]].map(([id, text, active]) => <a key={id} href={`#${id}`} onClick={nav(String(id))} aria-current={chapter === active ? "location" : undefined} className="underline-link">{text}</a>)}</nav>}
+        {chapter !== 0 && <nav className="mini-nav" aria-label="Portfolio sections">{[["work", "Work", 3], ["about", "About", 4], ["contact", "Contact", 5]].map(([id, text, active]) => <a key={id} href={`#${id}`} onClick={nav(String(id))} aria-current={chapter === active ? "location" : undefined} className="underline-link">{text}</a>)}</nav>}
         <div className="header-actions">
           <button className="theme-button" aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} onClick={() => {
             const next = theme === "dark" ? "light" : "dark";
@@ -256,6 +329,10 @@ export default function App() {
           </section>
         </div>
       </div>
+      <section id="work" tabIndex={-1} className="section-block shell">
+        <p className="label">Work</p><h2 className="display section-title">Built, piloting, <em>or in progress.</em></h2>
+        <div className="project-track">{projects.map(project => <ProjectCard key={project.no} project={project} open={event => setStory({ project, source: event.currentTarget })} />)}</div>
+      </section>
       <Glow id="about" className="about-section">
         <div className="shell section-block about-layout">
           <div><p className="label">About</p><h2 className="display section-title">The person behind the <em>turn.</em></h2><p className="body-copy">I’m Khalid Ahmed, a full-stack developer based in Ethiopia. I’ve spent 2+ years learning and working across design and development, turning messy ideas into practical, well-crafted products.</p><p className="body-copy mt-6">My foundations come from hands-on learning through freeCodeCamp and The Odin Project, strengthened by real UI/UX design work in Figma. Tell me what’s tangled.</p><a className="btn secondary mt-6" href="https://github.com/Aura0G" target="_blank" rel="noreferrer">View GitHub <span aria-hidden="true">↗</span></a></div>
@@ -286,5 +363,6 @@ export default function App() {
       </Glow>
     </main>
     <footer><div className="shell footer-inner"><span className="label">© {new Date().getFullYear()} {person.full}</span><span>Same problem. Different angle.</span><a className="underline-link" href="#top" onClick={nav("top")}>Back to top ↑</a></div></footer>
+    {story && <Story {...story} close={() => setStory(null)} />}
   </>;
 }

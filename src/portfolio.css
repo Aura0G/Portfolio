@@ -68,6 +68,24 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-event
 .beat p { font-size: clamp(14px, 1.3vw, 17px); line-height: 1.35; }
 .section-block { padding-block: clamp(64px, 10vw, 152px); }
 .section-title { font-size: clamp(48px, 7.7vw, 96px); margin: 16px 0 32px; }
+.project-track { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.project-card { min-width: 0; border: 1px solid var(--hairline); padding: 16px; background: var(--card); }
+.project-image { position: relative; isolation: isolate; overflow: clip; display: grid; place-items: center; aspect-ratio: 1.7; margin-bottom: 16px; background: color-mix(in srgb, var(--accent) 8%, var(--paper)); }
+.project-ring { position: absolute; width: 44%; aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--accent); background: repeating-radial-gradient(circle, var(--accent) 0 1px, transparent 1px 8px); opacity: .62; }
+.status-pill { position: absolute; right: 12px; bottom: 12px; min-height: 32px; display: inline-flex; align-items: center; border: 1px solid var(--hairline); border-radius: 999px; padding: 4px 10px; background: var(--paper); font-size: 12px; font-weight: 800; }
+.project-title { margin-top: 8px; font-size: 24px; line-height: 1.05; font-weight: 800; }
+.project-stack { margin-top: 8px; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.card-open { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 44px; margin-top: 16px; border-top: 1px solid var(--hairline); font-weight: 800; }
+.story { position: fixed; inset: 0; width: 100%; max-width: none; height: 100svh; max-height: none; margin: 0; background: var(--paper); color: var(--ink); overflow: auto; }
+.story::backdrop { background: color-mix(in srgb, var(--ink) 40%, transparent); }
+.story-inner { padding-block: 24px 64px; }
+.story-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.story-heading { border-block: 1px solid var(--hairline); margin-top: 24px; padding-block: 24px; }
+.story-title { font-size: clamp(48px, 8vw, 96px); margin-top: 8px; }
+.story-field { display: grid; grid-template-columns: minmax(120px, .35fr) minmax(0, 1fr); gap: 24px; border-bottom: 1px solid var(--hairline); padding-block: 24px; }
+.story-field h3 { font-size: 16px; font-weight: 800; }
+.story-field p { max-width: 720px; font-size: 18px; line-height: 1.5; }
+.story-link-label { margin-block: 24px; font-size: 18px; font-weight: 700; }
 .glow-area { background: var(--paper); }
 .stack-section { border-block: 1px solid var(--hairline); background: var(--card); overflow: hidden; }
 .stack-inner { padding-block: 64px 80px; }
@@ -139,6 +157,9 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-event
   .beat.current p { display: block; order: 2; width: 100%; min-height: 55px; padding: 4px; }
   .point-link { top: 42%; }
   .contact-layout,.process-inner { grid-template-columns: 1fr; }
+  .project-track { grid-template-columns: 1fr; gap: 16px; }
+  .story-field { grid-template-columns: 1fr; gap: 8px; }
+  .story-title { font-size: 48px; }
   .stack-inner { padding-block: 48px 56px; }
   .stack-heading { display: block; }
   .stack-heading .section-title { width: 100%; font-size: 48px; }
@@ -164,6 +185,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-event
   .poster-rings { display: inline; }
   .why,.how { padding-block: 42px; }
   .btn,.theme-button,.project-card,.beat button { transform: none; }
+  .story { animation: none; }
 }
 @media (prefers-reduced-motion: reduce) and (width < 720px) {
   .stage-poster { height: 43svh; top: var(--bar); }
