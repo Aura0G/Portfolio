@@ -6,7 +6,7 @@ import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 
 export const clamp = (n: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
 const smooth = (n: number) => { const t = clamp(n); return t * t * (3 - 2 * t); };
-export type StageInput = { progress: number; yaw: number; pitch: number; px: number; py: number; preview: number };
+export type StageInput = { progress: number; yaw: number; pitch: number; px: number; py: number; preview: number; sceneTextHeight: number };
 
 export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, marker: HTMLElement) {
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
@@ -212,7 +212,8 @@ export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, mar
     const narrow = canvas.clientWidth < 720;
     const compositionShift = 1 - smooth((p - .54) / .075);
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    camera.setViewOffset(w, h, narrow ? 0 : -w * .2 * compositionShift, narrow ? h * .22 * compositionShift : 0, w, h);
+    const textHeight = Math.min(input.sceneTextHeight, h * .7);
+    camera.setViewOffset(w, h, narrow ? 0 : -w * .2 * compositionShift, narrow ? textHeight * .5 : 0, w, h);
     heroRef = hero;
     timeRef = time;
     const frameStart = performance.now();
@@ -260,6 +261,7 @@ export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, mar
     strands.forEach(({ line }) => (line.material as LineMaterial).resolution.set(w, h));
     camera.aspect = w / h;
     camera.fov = w < 600 ? 52 : 41;
+    camera.zoom = narrow ? 1.3 : 1.12;
     camera.updateProjectionMatrix();
     wake();
   }

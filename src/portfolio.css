@@ -167,11 +167,11 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-event
   .mini-nav { margin-left: auto; gap: 2px; }
   .mini-nav a { min-width: 44px; padding: 0 3px; }
   .header-inner:has(.mini-nav) .talk { display: none; }
-  .stage-canvas { mask-image: linear-gradient(180deg, #000 0%, #000 36%, rgba(0,0,0,.35) 42%, transparent 48%); }
-  .stage-poster { left: 50%; top: 23%; width: 86%; height: 45%; mask-image: linear-gradient(180deg, #000 0%, #000 70%, rgba(0,0,0,.35) 86%, transparent 100%); }
+  .stage-canvas { mask-image: linear-gradient(180deg, #000 0%, #000 calc(100% - var(--scene-copy-height, 260px) - 48px), rgba(0,0,0,.35) calc(100% - var(--scene-copy-height, 260px)), #000 calc(100% - var(--scene-copy-height, 260px) + 40px)); }
+  .stage-poster { left: 50%; top: calc((100% - var(--scene-copy-height, 260px)) / 2); width: 90%; height: calc(100% - var(--scene-copy-height, 260px)); mask-image: linear-gradient(180deg, #000 0%, #000 calc(100% - var(--scene-copy-height, 260px) - 48px), rgba(0,0,0,.35) calc(100% - var(--scene-copy-height, 260px)), #000 calc(100% - var(--scene-copy-height, 260px) + 40px)); }
   .scene { padding-bottom: 38px; }
   .hero { align-items: end; }
-  .hero-copy { width: 100%; padding-top: 8px; background: var(--paper); }
+  .hero-copy { width: 100%; padding: 8px 0 max(28px, calc(env(safe-area-inset-bottom) + 16px)); background: linear-gradient(180deg, transparent 0%, var(--paper) 32px, var(--paper) 100%); }
   .hero-identity { margin-bottom: 8px; font-size: 14px; line-height: 1.5; }
   .hero h1 { font-size: 48px; line-height: .92; }
   .hero h1 > span { display: inline; }
@@ -180,9 +180,9 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-event
   .hero-deck { margin: 10px 0 11px; }
   .paper-copy { max-width: 100%; }
   .why { display: block; }
-  .why-copy { position: absolute; inset: 45% 0 0; width: 100%; max-width: none; display: flex; flex-direction: column; justify-content: flex-start; padding: 40px 20px 20px; background: linear-gradient(180deg, transparent 0%, var(--paper) 12%, var(--paper) 100%); }
+  .why-copy { position: absolute; inset: auto 0 0; width: 100%; max-width: none; display: flex; flex-direction: column; justify-content: flex-end; margin: 0; padding: 24px 20px max(28px, calc(env(safe-area-inset-bottom) + 16px)); background: linear-gradient(180deg, transparent 0%, var(--paper) 32px, var(--paper) 100%); }
   .how { display: block; }
-  .how-copy { position: absolute; inset: 45% 0 0; width: 100%; justify-content: flex-start; gap: 12px; padding: 40px 20px 20px; background: linear-gradient(180deg, transparent 0%, var(--paper) 12%, var(--paper) 100%); }
+  .how-copy { position: absolute; inset: auto 0 0; width: 100%; justify-content: flex-end; gap: 12px; margin: 0; padding: 24px 20px max(28px, calc(env(safe-area-inset-bottom) + 16px)); background: linear-gradient(180deg, transparent 0%, var(--paper) 32px, var(--paper) 100%); }
   .how-head { max-width: 100%; margin: 0; padding: 0; }
   .how-contact-link { top: calc(var(--bar) + 12px); right: 20px; opacity: 1; transform: none; pointer-events: auto; }
   .beats { width: 100%; gap: 16px; margin: 0; }
@@ -214,7 +214,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-event
   .stage .scene { position: relative; visibility: visible; opacity: 1; }
   .hero { min-height: 100svh; }
   .stage .scene :is(a,button) { pointer-events: auto; }
-  .stage-poster { top: 0; height: 100svh; transform: translateX(-50%); }
+  .stage-poster { top: calc((100svh - var(--scene-copy-height, 260px)) / 2); height: calc(100svh - var(--scene-copy-height, 260px)); transform: translate(-50%, -50%); }
   .poster-tangle, .stage-canvas { display: none !important; }
   .poster-rings { display: inline; }
   .why,.how { padding-block: 42px; }
@@ -223,5 +223,5 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-event
   .point-dot { animation: none; }
 }
 @media (prefers-reduced-motion: reduce) and (width < 720px) {
-  .stage-poster { height: 43svh; top: var(--bar); }
+  .stage-poster { height: calc(100svh - var(--scene-copy-height, 260px)); top: calc((100svh - var(--scene-copy-height, 260px)) / 2); }
 }

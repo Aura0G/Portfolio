@@ -243,7 +243,7 @@ export default function App() {
   const narrative = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), marker = useRef<HTMLButtonElement>(null);
   const contactHeading = useRef<HTMLHeadingElement>(null), firstContactInput = useRef<HTMLInputElement>(null);
   const meter = useRef<HTMLSpanElement>(null), message = useRef<HTMLSpanElement>(null);
-  const input = useRef<StageInput>({ progress: 0, yaw: 0, pitch: 0, px: 0, py: 0, preview: 0 });
+  const input = useRef<StageInput>({ progress: 0, yaw: 0, pitch: 0, px: 0, py: 0, preview: 0, sceneTextHeight: 0 });
   const engine = useRef<{ wake: () => void; dispose: () => void } | null>(null);
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const raf = useRef(0), armed = useRef(true), themeChosen = useRef(false);
@@ -286,6 +286,22 @@ export default function App() {
     node.addEventListener("webglcontextlost", lost);
     return () => { stopped = true; observer.disconnect(); node.removeEventListener("webglcontextlost", lost); engine.current?.dispose(); engine.current = null; };
   }, [staticMode]);
+  useEffect(() => {
+    const stageNode = stage.current;
+    if (!stageNode) return;
+    const measure = () => {
+      const activeCopy = stageNode.querySelector<HTMLElement>(".scene.active .hero-copy, .scene.active .why-copy, .scene.active .how-copy");
+      input.current.sceneTextHeight = activeCopy?.getBoundingClientRect().height ?? 0;
+      stageNode.style.setProperty("--scene-copy-height", `${input.current.sceneTextHeight}px`);
+      engine.current?.wake();
+    };
+    const resize = new ResizeObserver(measure);
+    stageNode.querySelectorAll<HTMLElement>(".hero-copy, .why-copy, .how-copy").forEach(node => resize.observe(node));
+    const mutation = new MutationObserver(measure);
+    mutation.observe(stageNode, { subtree: true, attributes: true, attributeFilter: ["class"] });
+    measure();
+    return () => { resize.disconnect(); mutation.disconnect(); };
+  }, []);
   useEffect(() => {
     let frame = 0, lastChapter = -1, lastBeat = -1, lastPointActive = false;
     const update = () => {
