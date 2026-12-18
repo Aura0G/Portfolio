@@ -3,6 +3,7 @@ import { SiCss, SiExpress, SiFigma, SiFlutter, SiGit, SiGithub, SiHtml5, SiJavas
 import type { IconType } from "react-icons";
 import { stackEntries, type StackEntry } from "./data/stack";
 import { person } from "./data/person";
+import { usePressTilt } from "./hooks/usePressTilt";
 import type { StageInput } from "./staircase";
 import "./portfolio.css";
 
@@ -116,7 +117,8 @@ function Story({ project, source, close }: { project: Project; source: HTMLButto
 }
 
 function ProjectCard({ project, open }: { project: Project; open: (event: MouseEvent<HTMLButtonElement>) => void }) {
-  return <article className="project-card">
+  const pressTilt = usePressTilt<HTMLElement>();
+  return <article className="project-card press-tilt" {...pressTilt}>
     <div className="project-image"><div className="project-ring" aria-hidden="true" /><span className="status-pill">{project.status}</span></div>
     <h3 className="project-title">{project.title}</h3>
     {project.stack.length > 0 && <p className="project-stack">{project.stack.join(" · ")}</p>}
@@ -143,6 +145,24 @@ const stackIcons: Record<string, { Icon: IconType; brand: string }> = {
   webgl: { Icon: SiWebgl, brand: "#990000" },
   flutter: { Icon: SiFlutter, brand: "#087EA4" },
 };
+
+function StackTile({ entry, index, expanded, detailId, onToggle }: { entry: StackEntry; index: number; expanded: boolean; detailId: string; onToggle: () => void }) {
+  const pressTilt = usePressTilt<HTMLButtonElement>();
+  const icon = stackIcons[entry.iconKey];
+  const Icon = icon.Icon;
+  return <button
+    type="button"
+    className="stack-tile press-tilt"
+    style={{ "--tile-index": index, "--brand": icon.brand } as CSSProperties}
+    aria-expanded={expanded}
+    aria-controls={detailId}
+    onClick={onToggle}
+    {...pressTilt}
+  >
+    <Icon className="stack-icon" aria-hidden="true" />
+    <span className="stack-name">{entry.name}</span>
+  </button>;
+}
 
 function StackSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -173,23 +193,16 @@ function StackSection() {
     return <section className="stack-group" aria-labelledby={`stack-${tier}`}>
       <h3 id={`stack-${tier}`} className="stack-group-title">{title}</h3>
       <div className="stack-grid">{entries.map((entry, index) => {
-        const icon = stackIcons[entry.iconKey];
-        const Icon = icon.Icon;
         const open = openName === entry.name;
         const panelId = `stack-detail-${entry.iconKey}`;
-        return <button
-          type="button"
-          className="stack-tile"
+        return <StackTile
           key={entry.name}
-          style={{ "--tile-index": index, "--brand": icon.brand } as CSSProperties}
-          aria-expanded={open}
-          aria-controls={panelId}
-          onClick={() => setOpenName(open ? null : entry.name)}
-        >
-          <span className="stack-ripple" aria-hidden="true" />
-          <Icon className="stack-icon" aria-hidden="true" />
-          <span className="stack-name">{entry.name}</span>
-        </button>;
+          entry={entry}
+          index={index}
+          expanded={open}
+          detailId={panelId}
+          onToggle={() => setOpenName(open ? null : entry.name)}
+        />;
       })}</div>
     </section>;
   };
