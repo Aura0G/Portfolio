@@ -261,7 +261,7 @@ export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, mar
     strands.forEach(({ line }) => (line.material as LineMaterial).resolution.set(w, h));
     camera.aspect = w / h;
     camera.fov = w < 600 ? 52 : 41;
-    camera.zoom = narrow ? 1.3 : 1.12;
+    camera.zoom = w < 720 ? 1.3 : 1.12;
     camera.updateProjectionMatrix();
     wake();
   }
