@@ -3,6 +3,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { Line2 } from "three/addons/lines/Line2.js";
 import { LineGeometry } from "three/addons/lines/LineGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
+import { motion } from "./motion";
 
 export const clamp = (n: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
 const smooth = (n: number) => { const t = clamp(n); return t * t * (3 - 2 * t); };
@@ -21,9 +22,10 @@ export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, mar
   scene.add(stepMesh);
   const dot = new T.Mesh(new T.SphereGeometry(.095, 12, 8), new T.MeshBasicMaterial());
   scene.add(dot);
+  dot.material.visible = false; // The HTML marker is the only visible dot; this mesh just anchors its position.
   const mobile = matchMedia("(width < 600px)");
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  let pointerEnabled = matchMedia("(hover: hover) and (pointer: fine)").matches && !reduced.matches;
+  const canPoint = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  let pointerEnabled = canPoint && !motion.isReduced();
   const pointOnHelix = (t: number, radius: number, phase = 0) =>
     new T.Vector3(radius * Math.cos(t * Math.PI * 4 + phase), (t - .5) * 9, radius * Math.sin(t * Math.PI * 4 + phase));
 
@@ -99,6 +101,7 @@ export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, mar
   const axis = new T.Vector3(0, -14, .001), target = new T.Vector3(), vector = new T.Vector3();
   let visible = false, frame = 0, lastProgress = input.progress, disposed = false;
   let accumulator = 0, lastTime = performance.now(), slowFrames = 0, pointerTemporarilyOff = false;
+  let simEnergy = 0, idle = true, degraded = false, goodStreak = 0, recoveries = 0;
   const frameTimes: number[] = [];
 
   function simulate(resolve: number, project: number, scrollVelocity: number) {
@@ -106,6 +109,7 @@ export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, mar
     const turbulence = 1 - resolve;
     const gravity = .003 * turbulence;
     const pointerRadius = mobile.matches ? 2.4 : 3.2;
+    let energy = 0;
 
     for (const rope of strands) {
       for (let p = 0; p < pointCount; p++) {
@@ -120,8 +124,8 @@ export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, mar
 
         const seed = p * .19;
         forceX += Math.sin(position.y * 1.7 + seed + timeRef * .001) * .006 * turbulence;
-        forceY += Math.cos(position.x * 1.4 + seed) * .004 * turbulence;
-        forceZ += Math.sin(position.x * 1.3 + position.y * .8 + seed) * .006 * turbulence;
+        forceY += Math.cos(position.x * 1.4 + seed + timeRef * .0008) * .004 * turbulence;
+        forceZ += Math.sin(position.x * 1.3 + position.y * .8 + seed + timeRef * .0006) * .006 * turbulence;
 
         if (p === 0 || p === pointCount - 1) {
           const impulse = clamp(Math.abs(scrollVelocity) * 18, 0, .12);
@@ -144,6 +148,7 @@ export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, mar
         position.x += velocityX + forceX;
         position.y += velocityY + forceY;
         position.z += velocityZ + forceZ;
+        energy += (velocityX + forceX) ** 2 + (velocityY + forceY) ** 2 + (velocityZ + forceZ) ** 2;
       }
 
       for (let iteration = 0; iteration < 3; iteration++) {
@@ -161,6 +166,7 @@ export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, mar
         }
       }
     }
+    simEnergy = energy / Math.max(1, strands.length * pointCount);
   }
 
   let timeRef = 0;
@@ -221,7 +227,7 @@ export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, mar
     const delta = Math.min((time - lastTime) / 1000, .05);
     lastTime = time;
     accumulator += delta;
-    if (!reduced.matches) {
+    if (!motion.isReduced()) {
       while (accumulator >= 1 / 60) {
         simulate(resolve, project, scrollVelocity);
         accumulator -= 1 / 60;
@@ -243,15 +249,29 @@ export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, mar
       pointerTemporarilyOff = true;
       pointerEnabled = false;
       pointCount = mobile.matches ? 16 : 24;
+      degraded = true; goodStreak = 0;
       buildStrands();
-    }
+    } else if (degraded && recoveries < 2 && frameCost < 9) {
+      if (++goodStreak > 300) {
+        degraded = false; pointerTemporarilyOff = false; recoveries++;
+        pointerEnabled = canPoint && !motion.isReduced();
+        pointCount = mobile.matches ? 32 : 48;
+        frameTimes.length = 0;
+        buildStrands();
+      }
+    } else goodStreak = 0;
     if (import.meta.env.DEV && frameTimes.length === 30) console.debug(`[staircase] sim frame ${frameCost.toFixed(2)}ms`);
     marker.style.opacity = dot.visible ? "1" : "0";
     marker.inert = !dot.visible;
-    if (lastProgress !== input.progress || (elapsed >= 0 && elapsed < 2300)) wake();
+    const settling = resolve < .985 || simEnergy > 1e-9;
+    if (settling || lastProgress !== input.progress || (elapsed >= 0 && elapsed < 2300)) wake();
+    else idle = true;
   }
   function wake() {
-    if (!frame && visible && !document.hidden && !disposed) frame = requestAnimationFrame(draw);
+    if (!frame && visible && !document.hidden && !disposed) {
+      if (idle) { lastTime = performance.now(); accumulator = 0; idle = false; }
+      frame = requestAnimationFrame(draw);
+    }
   }
   function size() {
     const w = canvas.clientWidth, h = canvas.clientHeight;

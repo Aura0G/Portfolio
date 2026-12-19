@@ -1,4 +1,5 @@
 import { useRef, type FocusEvent, type KeyboardEvent, type PointerEvent } from "react";
+import { motion } from "../motion";
 
 type TiltValues = { rx: number; ry: number; lift: number; dz: number; scale: number; px: number; py: number };
 type PressTiltHandlers<T extends HTMLElement> = {
@@ -14,10 +15,16 @@ type PressTiltHandlers<T extends HTMLElement> = {
 
 const resting: TiltValues = { rx: 0, ry: 0, lift: 0, dz: 0, scale: 1, px: 50, py: 50 };
 const clamp = (value: number) => Math.max(-1, Math.min(1, value));
-const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = () => motion.isReduced();
+// Small tiles need much stronger angles than large cards to read as a dent.
+const strengths = {
+  card: { hoverTilt: 3.5, hoverLift: 3, press: 8, dz: -10, scale: .985 },
+  tile: { hoverTilt: 7, hoverLift: 3, press: 16, dz: -12, scale: .94 },
+};
 const finePointer = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-export function usePressTilt<T extends HTMLElement>(): PressTiltHandlers<T> {
+export function usePressTilt<T extends HTMLElement>(kind: keyof typeof strengths = "card"): PressTiltHandlers<T> {
+  const strength = strengths[kind];
   const current = useRef<TiltValues>({ ...resting });
   const target = useRef<TiltValues>({ ...resting });
   const frame = useRef(0);
@@ -70,7 +77,7 @@ export function usePressTilt<T extends HTMLElement>(): PressTiltHandlers<T> {
     element.dataset.interacting = "true";
     element.dataset.pressed = "true";
     element.style.willChange = "transform";
-    target.current = { rx: -ny * 6, ry: nx * 6, lift: 0, dz: -8, scale: .985, px: (nx + 1) * 50, py: (ny + 1) * 50 };
+    target.current = { rx: -ny * strength.press, ry: nx * strength.press, lift: 0, dz: strength.dz, scale: strength.scale, px: (nx + 1) * 50, py: (ny + 1) * 50 };
     apply(element, target.current);
     current.current = { ...target.current };
   };
@@ -116,7 +123,7 @@ export function usePressTilt<T extends HTMLElement>(): PressTiltHandlers<T> {
       element.dataset.interacting = "true";
       element.dataset.tilting = "true";
       element.style.willChange = "transform";
-      target.current = { rx: ny * 3, ry: -nx * 3, lift: -3, dz: 0, scale: 1, px: (nx + 1) * 50, py: (ny + 1) * 50 };
+      target.current = { rx: ny * strength.hoverTilt, ry: -nx * strength.hoverTilt, lift: -strength.hoverLift, dz: 0, scale: 1, px: (nx + 1) * 50, py: (ny + 1) * 50 };
       animate(element);
     },
     onPointerDown(event) {

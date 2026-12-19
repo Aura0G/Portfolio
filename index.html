@@ -5,6 +5,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#F4EFE4" />
+    <script>
+      /* Set the motion preference before first paint (mirrors src/motion.ts). */
+      try {
+        var o = localStorage.getItem("khalid-motion");
+        var r = o === "on" ? false : o === "off" ? true : matchMedia("(prefers-reduced-motion: reduce)").matches;
+        document.documentElement.dataset.motion = r ? "reduced" : "normal";
+      } catch (e) { document.documentElement.dataset.motion = "normal"; }
+    </script>
     <meta
       name="description"
       content="Khalid Ahmed | Full-stack developer. I turn messy problems into simple products. Same problem. Different angle."

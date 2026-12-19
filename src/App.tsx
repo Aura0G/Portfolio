@@ -4,11 +4,16 @@ import type { IconType } from "react-icons";
 import { stackEntries, type StackEntry } from "./data/stack";
 import { person } from "./data/person";
 import { usePressTilt } from "./hooks/usePressTilt";
+import { motion } from "./motion";
+import { useMotionState } from "./hooks/useMotionState";
+import { readableBrand } from "./lib/contrast";
+import { StartGate } from "./components/StartGate";
+import { ScrollRail } from "./components/ScrollRail";
 import type { StageInput } from "./staircase";
 import "./portfolio.css";
 
 const clamp = (n: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
-const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduce = () => motion.isReduced();
 const fine = () => matchMedia("(hover: hover) and (pointer: fine)").matches && !reduce();
 const formEndpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT;
 const contactEmail = import.meta.env.VITE_CONTACT_EMAIL ?? person.contactEmail;
@@ -146,14 +151,15 @@ const stackIcons: Record<string, { Icon: IconType; brand: string }> = {
   flutter: { Icon: SiFlutter, brand: "#087EA4" },
 };
 
-function StackTile({ entry, index, expanded, detailId, onToggle }: { entry: StackEntry; index: number; expanded: boolean; detailId: string; onToggle: () => void }) {
-  const pressTilt = usePressTilt<HTMLButtonElement>();
+function StackTile({ entry, index, expanded, detailId, onToggle, theme }: { entry: StackEntry; index: number; expanded: boolean; detailId: string; onToggle: () => void; theme: string }) {
+  const pressTilt = usePressTilt<HTMLButtonElement>("tile");
   const icon = stackIcons[entry.iconKey];
   const Icon = icon.Icon;
+  const brandFit = readableBrand(icon.brand, theme === "dark" ? "#201C16" : "#FFFCF5");
   return <button
     type="button"
     className="stack-tile press-tilt"
-    style={{ "--tile-index": index, "--brand": icon.brand } as CSSProperties}
+    style={{ "--tile-index": index, "--brand": icon.brand, "--brand-fit": brandFit } as CSSProperties}
     aria-expanded={expanded}
     aria-controls={detailId}
     onClick={onToggle}
@@ -164,7 +170,7 @@ function StackTile({ entry, index, expanded, detailId, onToggle }: { entry: Stac
   </button>;
 }
 
-function StackSection() {
+function StackSection({ theme }: { theme: string }) {
   const sectionRef = useRef<HTMLElement>(null);
   const [openName, setOpenName] = useState<string | null>(null);
 
@@ -201,6 +207,7 @@ function StackSection() {
           index={index}
           expanded={open}
           detailId={panelId}
+          theme={theme}
           onToggle={() => setOpenName(open ? null : entry.name)}
         />;
       })}</div>
@@ -261,7 +268,31 @@ export default function App() {
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const raf = useRef(0), armed = useRef(true), themeChosen = useRef(false);
   const [chapter, setChapter] = useState(0), [beat, setBeat] = useState(0);
-  const [ready, setReady] = useState(false), [staticMode, setStaticMode] = useState(reduce);
+  const [ready, setReady] = useState(false);
+  const { reduced: staticMode, osReduced, override: motionOverride } = useMotionState();
+  const [chipDismissed, setChipDismissed] = useState(false);
+  const [gate, setGate] = useState<"open" | "closing" | "closed">(() => {
+    try { if (motion.isReduced() || sessionStorage.getItem("khalid-gate") || new URLSearchParams(location.search).has("skip")) return "closed"; } catch { return "closed"; }
+    return "open";
+  });
+  const [sceneSettled, setSceneSettled] = useState(false), [fontsReady, setFontsReady] = useState(false);
+  useEffect(() => {
+    void document.fonts?.ready.then(() => setFontsReady(true));
+    const fallback = window.setTimeout(() => { setFontsReady(true); setSceneSettled(true); }, 7000);
+    return () => window.clearTimeout(fallback);
+  }, []);
+  useEffect(() => {
+    if (gate !== "open") return;
+    const root = document.documentElement, previous = root.style.overflow;
+    root.style.overflow = "hidden";
+    return () => { root.style.overflow = previous; };
+  }, [gate]);
+  const startSite = () => {
+    try { sessionStorage.setItem("khalid-gate", "1"); } catch { /* The intro simply shows again next visit. */ }
+    window.scrollTo(0, 0);
+    setGate("closing");
+    window.setTimeout(() => { setGate("closed"); document.getElementById("top")?.focus({ preventScroll: true }); }, 1000);
+  };
   const [formStatus, setFormStatus] = useState<"idle" | "sending" | "success" | "error" | "unconfigured">("idle");
   const [fieldErrors, setFieldErrors] = useState<{ name?: string; email?: string; message?: string }>({});
   const [pointActive, setPointActive] = useState(false);
@@ -281,17 +312,13 @@ export default function App() {
     q.addEventListener("change", sync); return () => q.removeEventListener("change", sync);
   }, []);
   useEffect(() => {
-    const q = matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setStaticMode(q.matches);
-    q.addEventListener("change", sync); return () => q.removeEventListener("change", sync);
-  }, []);
-  useEffect(() => {
     if (staticMode || !canvas.current || !marker.current) return;
     let stopped = false;
     const load = () => void import("./staircase").then(({ mountStaircase }) => {
       if (stopped || !canvas.current || !marker.current) return;
       try { engine.current = mountStaircase(canvas.current, input.current, marker.current); setReady(true); } catch { setReady(false); }
-    }).catch(() => { if (!stopped) setReady(false); });
+      setSceneSettled(true);
+    }).catch(() => { if (!stopped) { setReady(false); setSceneSettled(true); } });
     const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { observer.disconnect(); load(); } });
     const node = canvas.current;
     observer.observe(node);
@@ -353,6 +380,8 @@ export default function App() {
     window.scrollTo({ top: Math.ceil(scrollY + r.top + (r.height - stage.current.clientHeight) * (at / .685)), behavior: "smooth" });
   };
   const nav = (id: string) => (e: MouseEvent<HTMLAnchorElement>) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); to(id); };
+  const goTop = () => { window.scrollTo({ top: 0, behavior: reduce() ? "instant" : "smooth" }); document.getElementById("top")?.focus({ preventScroll: true }); };
+  const railJump = (index: number) => { if (index === 0) goTop(); else if (index === 1) jump(.46); else to(["work", "about", "contact"][index - 2], true); };
   const pointToContact = () => {
     const contact = document.getElementById("contact");
     if (!contact) return;
@@ -419,6 +448,7 @@ export default function App() {
     }
   };
   return <>
+    <div className="page" inert={gate === "open"}>
     <header className="topbar">
       <div className="shell header-inner">
         <a className="wordmark underline-link" href="#top" onClick={nav("top")}><span className="brand-icon" aria-hidden="true">↳</span> Khalid<span className="brand-period">.</span></a>
@@ -455,6 +485,7 @@ export default function App() {
               <h1 className="display"><span>Same</span><span>problem.</span><span>Different</span><span><em>angle.</em></span></h1>
               <p className="hero-deck">I turn messy problems into simple products.</p>
               <div className="flex flex-wrap gap-2.5"><a href="#how" onClick={nav("how")} className="btn primary" {...magnetic}>How I work <span aria-hidden="true">↗</span></a><button className="btn secondary" {...magnetic} onClick={() => preview(true)}>Find the angle <span aria-hidden="true">↻</span></button></div>
+              {osReduced && motionOverride === null && !chipDismissed && <p className="motion-chip" role="status"><span>Animations are reduced on your device.</span><button type="button" className="underline-link" onClick={() => motion.setOverride("on")}>Turn on motion</button><button type="button" className="motion-chip-close" aria-label="Dismiss this message" onClick={() => setChipDismissed(true)}>×</button></p>}
               <div className="hero-utility"><button className="underline-link" onClick={() => to("about")}>Skip the intro <span aria-hidden="true">↓</span></button><span ref={message} aria-live="polite" className="angle-message" /></div>
             </div>
           </section>
@@ -481,7 +512,7 @@ export default function App() {
         </div>
       </Glow>
       <section className="process-strip"><div className="shell process-inner"><h2 className="display section-title">How we’d work together</h2><ol>{process.map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ol></div></section>
-      <StackSection />
+      <StackSection theme={theme} />
       <Glow id="contact">
         <div className="shell section-block contact-layout">
           <div><h2 ref={contactHeading} tabIndex={-1} className="display section-title">Got a tangled one?<br />Show <em>me.</em></h2><p className="mb-2 body-copy">Tell me what’s tangled.</p>{contactEmail && <div className="contact-actions"><a className="btn secondary" href={`mailto:${contactEmail}`}>Email me <span aria-hidden="true">↗</span></a><button type="button" className="btn secondary copy-email" onClick={async () => { try { await navigator.clipboard.writeText(contactEmail); setContactCopied(true); window.setTimeout(() => setContactCopied(false), 1800); } catch { setContactCopied(false); } }}><span>{contactCopied ? "Copied" : "Copy email"}</span></button><span className="contact-copied" role="status" aria-live="polite">{contactCopied ? "Copied" : ""}</span></div>}<div className="contact-links">{person.github && <a className="underline-link" href={person.github} target="_blank" rel="noreferrer">GitHub ↗</a>} {person.linkedin && <a className="underline-link" href={person.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>}</div></div>
@@ -496,7 +527,10 @@ export default function App() {
         </div>
       </Glow>
     </main>
-    <footer><div className="shell footer-inner"><span className="label">© {new Date().getFullYear()} {person.full}</span><span>Same problem. Different angle.</span><a className="underline-link" href="#top" onClick={nav("top")}>Back to top ↑</a></div></footer>
+    <footer><div className="shell footer-inner"><span className="label">© {new Date().getFullYear()} {person.full}</span><span>Same problem. Different angle.</span><span className="footer-motion"><button type="button" className="underline-link" aria-pressed={!staticMode} onClick={() => motion.setOverride(staticMode ? "on" : "off")}>Motion: {staticMode ? "reduced" : "on"}</button>{motionOverride !== null && <button type="button" className="underline-link" onClick={() => motion.setOverride(null)}>Use device setting</button>}</span></div></footer>
     {story && <Story {...story} close={() => setStory(null)} />}
+    <ScrollRail chapter={chapter} onJump={railJump} onTop={goTop} />
+    </div>
+    {gate !== "closed" && <StartGate state={gate} loaded={(sceneSettled || staticMode) && fontsReady} onStart={startSite} />}
   </>;
 }
