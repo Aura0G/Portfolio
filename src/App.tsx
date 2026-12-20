@@ -28,12 +28,12 @@ function initialGate(): "open" | "closed" {
 const beats = [
   { name: "Look", at: .40, copy: "Step back until I can see the whole problem, not just the symptom you walked in with." },
   { name: "Turn", at: .50, copy: "Walk around it. Question what everyone assumed. Stop where the mess lines up." },
-  { name: "Build", at: .615, copy: "Ship the simple answer, from database to design, so it feels obvious in hindsight." },
+  { name: "Build", at: .615, copy: "Ship the simple answer, designed and built from database to interface, so it feels obvious in hindsight." },
 ];
 const process = [
   ["Unpack", "You show me the tangle. I ask the awkward questions."],
   ["Reframe", "We find the angle and agree on what solved means."],
-  ["Make", "I build it end to end and explain every decision."],
+  ["Make", "I design and build it end to end and explain every decision."],
 ];
 const projects = [
   {
@@ -497,17 +497,21 @@ export default function App() {
             {staticMode && <SceneArt kind="tangle" />}
           </section>
           <section id="why" className={`shell scene why ${chapter === 1 ? "active" : ""}`} inert={!staticMode && chapter !== 1}>
-            <div className="why-copy paper-copy"><h2 className="display">Most problems aren’t hard. They’re just seen from the <em>wrong side.</em></h2><p><strong>I don’t think problems are hard.</strong> I think they’re badly framed. Change where you stand and the solution gets simpler, faster, and cheaper to build. That’s most of the job.</p></div>
+            <div className="why-copy paper-copy"><h2 className="display">Most problems aren’t hard. They’re just seen from the <em>wrong side.</em></h2><p><strong>I don’t think problems are hard.</strong> I think they’re badly framed. Change where you stand and the solution gets simpler, faster, cheaper to build, and easier to use. That’s most of the job.</p></div>
             {staticMode && <SceneArt kind="loosen" />}
           </section>
           <section id="how" className={`shell scene how ${chapter === 2 ? "active" : ""}`} inert={!staticMode && chapter !== 2}>
-            <a className="how-contact-link" href="#contact" onClick={nav("contact")}>Show me your tangle <span aria-hidden="true">↓</span></a>
-            <div className="how-copy">
+            {staticMode ? <div className="how-static">
+              <div className="how-head paper-copy"><h2 className="display">Change the <em>question.</em></h2></div>
+              <ol className="how-steps">{beats.map((item, i) => <li key={item.name} className="how-step">
+                <div className="how-step-copy"><span className="label">0{i + 1}</span><h3>{item.name}</h3><p>{item.copy}</p></div>
+                <SceneArt kind={i === 0 ? "stairs" : i === 1 ? "turn" : "ring"} />
+              </li>)}</ol>
+            </div> : <div className="how-copy">
               <div className="how-head paper-copy"><h2 className="display">Change the <em>question.</em></h2></div>
               <div className="beats" role="group" aria-label="Look, Turn, Build">{beats.map((item, i) => <button key={item.name} type="button" className={`beat ${beat === i ? "current" : ""}`} aria-pressed={beat === i} onClick={() => { setBeat(i); jump(item.at); }} {...magnetic}><span className="label">0{i+1}</span><strong>{item.name}</strong></button>)}</div>
               <p className="beat-copy" aria-live="polite">{beats[beat].copy}</p>
-            </div>
-            {staticMode && <SceneArt kind={beat === 0 ? "stairs" : beat === 1 ? "turn" : "ring"} />}
+            </div>}
           </section>
         </div>
       </div>
@@ -517,7 +521,7 @@ export default function App() {
       </section>
       <Glow id="about" className="about-section">
         <div className="shell section-block about-layout">
-          <div><p className="label">About</p><h2 className="display section-title">The person behind the <em>turn.</em></h2><p className="body-copy">I’m {person.full}, a full-stack developer based in Ethiopia. I’ve spent 2+ years learning and working across design and development, turning messy ideas into practical, well-crafted products.</p><p className="body-copy mt-6">My foundations come from hands-on learning through freeCodeCamp and The Odin Project, strengthened by real UI/UX design work in Figma. Tell me what’s tangled.</p><a className="btn secondary mt-6" href="https://github.com/Aura0G" target="_blank" rel="noreferrer">View GitHub <span aria-hidden="true">↗</span></a></div>
+          <div><p className="label">About</p><h2 className="display section-title">The person behind the <em>turn.</em></h2><p className="body-copy">I’m {person.full}, a full-stack developer and UI/UX designer based in Ethiopia. I’ve spent 2+ years learning and working across design and development, turning messy ideas into practical, well-crafted products.</p><p className="body-copy mt-6">My foundations come from hands-on learning through freeCodeCamp and The Odin Project, strengthened by real UI/UX design work in Figma. Tell me what’s tangled.</p><a className="btn secondary mt-6" href="https://github.com/Aura0G" target="_blank" rel="noreferrer">View GitHub <span aria-hidden="true">↗</span></a></div>
         </div>
       </Glow>
       <section id="process" tabIndex={-1} className="process-strip"><div className="shell process-inner"><h2 className="display section-title">How we’d work together</h2><ol>{process.map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ol></div></section>

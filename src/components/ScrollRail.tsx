@@ -1,22 +1,23 @@
-import { useEffect, useRef, useState, type FocusEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { pickActive } from "../lib/sections";
 
 /** Page order. Entries 0 and 1 are driven by the pinned 3D story; the rest are real sections found by id. */
-export const RAIL_SECTIONS: { label: string; id?: string }[] = [
-  { label: "Intro" },
-  { label: "Approach" },
-  { label: "Work", id: "work" },
-  { label: "About", id: "about" },
-  { label: "How we’d work together", id: "process" },
-  { label: "Technology", id: "stack" },
-  { label: "Contact", id: "contact" },
+export const RAIL_SECTIONS: { label: string; short: string; id?: string }[] = [
+  { label: "Intro", short: "Intro" },
+  { label: "Approach", short: "Approach" },
+  { label: "Work", short: "Work", id: "work" },
+  { label: "About", short: "About", id: "about" },
+  { label: "How we’d work together", short: "Process", id: "process" },
+  { label: "Technology", short: "Technology", id: "stack" },
+  { label: "Contact", short: "Contact", id: "contact" },
 ];
-const RING = 138.2; // circumference of r = 22
+const CIRCLE = 131.95; // circumference of r = 21
 
+/** A bottom navigation bar: numbers by default, the current section opens up to show its name. The ring shows scroll progress. */
 export function ScrollRail({ chapter, onJump, onTop }: { chapter: number; onJump: (index: number) => void; onTop: () => void }) {
-  const root = useRef<HTMLDivElement>(null), percent = useRef<HTMLSpanElement>(null);
-  const chapterRef = useRef(chapter), timer = useRef(0), refresh = useRef<() => void>(() => {});
-  const [open, setOpen] = useState(false), [active, setActive] = useState(0);
+  const root = useRef<HTMLElement>(null), percent = useRef<HTMLSpanElement>(null);
+  const chapterRef = useRef(chapter), refresh = useRef<() => void>(() => {});
+  const [active, setActive] = useState(0);
   chapterRef.current = chapter;
 
   useEffect(() => {
@@ -47,39 +48,18 @@ export function ScrollRail({ chapter, onJump, onTop }: { chapter: number; onJump
 
   useEffect(() => { refresh.current(); }, [chapter]); // Re-evaluate when the pinned story changes chapter.
 
-  useEffect(() => {
-    if (!open) return;
-    const close = (event: Event) => { if (!root.current?.contains(event.target as Node)) setOpen(false); };
-    const key = (event: KeyboardEvent) => { if (event.key === "Escape") { setOpen(false); root.current?.querySelector<HTMLElement>(".rail-button")?.focus(); } };
-    document.addEventListener("pointerdown", close);
-    document.addEventListener("keydown", key);
-    return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", key); };
-  }, [open]);
-
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  const later = (value: boolean, delay: number) => { window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setOpen(value), delay); };
-  const choose = (action: () => void) => { action(); setOpen(false); };
-  const focusIn = (event: FocusEvent<HTMLDivElement>) => { if ((event.target as HTMLElement).matches(":focus-visible")) setOpen(true); };
-  const focusOut = (event: FocusEvent<HTMLDivElement>) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false); };
-
-  return <div className="rail" ref={root} data-visible="false" data-open={open}
-    onPointerEnter={event => { if (event.pointerType === "mouse") later(true, 180); }}
-    onPointerLeave={event => { if (event.pointerType === "mouse") later(false, 320); }}
-    onFocus={focusIn} onBlur={focusOut}>
-    <nav id="rail-panel" className="rail-panel" aria-label="Page sections" inert={!open}>
-      <ol>
-        {RAIL_SECTIONS.map((section, index) => <li key={section.label}>
-          <button type="button" className="rail-item" aria-current={index === active ? "true" : undefined} onClick={() => choose(() => onJump(index))}>
-            <span className="rail-dot" aria-hidden="true" />{section.label}
-          </button>
-        </li>)}
-      </ol>
-      <button type="button" className="rail-item rail-up" onClick={() => choose(onTop)}>Back to top <span aria-hidden="true">↑</span></button>
-    </nav>
-    <button type="button" className="rail-button" aria-expanded={open} aria-controls="rail-panel" aria-label="Page sections and scroll progress" onClick={() => { window.clearTimeout(timer.current); setOpen(value => !value); }}>
-      <svg viewBox="0 0 52 52" aria-hidden="true"><circle className="rail-ring-track" cx="26" cy="26" r="22" /><circle className="rail-ring" cx="26" cy="26" r="22" style={{ strokeDasharray: RING }} /></svg>
-      <span className="rail-percent" ref={percent} aria-hidden="true">0%</span>
+  return <nav className="dock" ref={root} data-visible="false" aria-label="Page sections">
+    <button type="button" className="dock-ring" onClick={onTop} aria-label="Back to top">
+      <svg viewBox="0 0 46 46" aria-hidden="true"><circle className="dock-ring-track" cx="23" cy="23" r="21" /><circle className="dock-ring-fill" cx="23" cy="23" r="21" style={{ strokeDasharray: CIRCLE }} /></svg>
+      <span className="dock-percent" ref={percent} aria-hidden="true">0%</span>
     </button>
-  </div>;
+    <ol className="dock-items">
+      {RAIL_SECTIONS.map((section, index) => <li key={section.label}>
+        <button type="button" className="dock-item" aria-current={index === active ? "true" : undefined} aria-label={section.label} title={section.label} onClick={() => onJump(index)}>
+          <span className="dock-num" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+          <span className="dock-label" aria-hidden="true"><span className="dock-full">{section.label}</span><span className="dock-short">{section.short}</span></span>
+        </button>
+      </li>)}
+    </ol>
+  </nav>;
 }
