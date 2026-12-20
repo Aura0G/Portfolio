@@ -33,6 +33,14 @@ Deploy the `dist` directory with Netlify or Vercel. Set the three `VITE_*` varia
 
 The `public/og.png` file is generated for social previews and is served at `/og.png`.
 
-## Motion preference
+## Preferences: theme and motion
 
-The site follows the visitor's device setting (`prefers-reduced-motion`) by default. Visitors can override it with the "Turn on motion" notice in the hero or the "Motion" toggle in the footer; the choice is stored in `localStorage` under `khalid-motion` (`"on"` or `"off"`). Everything (CSS, the 3D scene, the card tilt) reads one decision from `src/motion.ts`, exposed as `<html data-motion="reduced|normal">`. To test: set the OS to reduce animations, or use DevTools > Rendering > "Emulate CSS media feature prefers-reduced-motion".
+Both are saved in `localStorage` and a one-year cookie (so they survive when storage is blocked), and applied before first paint by a small script in `index.html`.
+
+- **Theme** (`khalid-theme`): light or dark; follows the device until the visitor chooses.
+- **Motion** (`khalid-motion`): `full`, `calm` or `static`; follows the device until the visitor chooses.
+  - Full: everything moves, including the 3D scene's own physics and pointer reactions.
+  - Calm (default when the device asks for reduced motion): the story still moves with scroll; nothing plays by itself.
+  - Off: still pictures, one per story step, in a normal reading layout. Also used automatically if WebGL cannot start.
+
+Everything (CSS, the 3D scene, card tilt) reads one decision from `src/motion.ts`, exposed as `<html data-motion="full|calm|static">`. Visitors can change both on the start screen, and motion again in the footer. To test: use the footer control, or DevTools > Rendering > "Emulate CSS media feature prefers-reduced-motion". Add `?skip` to the URL to bypass the start screen (useful for Lighthouse).

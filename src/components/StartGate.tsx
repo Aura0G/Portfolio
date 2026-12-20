@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { holdStep } from "../lib/hold";
+import { MotionControl } from "./MotionControl";
+import type { MotionLevel, MotionOverride } from "../motion";
 
 // Each loop is a rotated, squashed ring. Holding straightens them all into one clean circle.
 const LOOPS = Array.from({ length: 14 }, (_, i) => ({ a: ((i * 37) % 180) - 90, k: .26 + (i % 5) * .13 }));
 
-type Props = { state: "open" | "closing"; loaded: boolean; onStart: () => void };
+type Props = {
+  state: "open" | "closing"; loaded: boolean; onStart: () => void;
+  theme: "light" | "dark"; onTheme: () => void;
+  level: MotionLevel; osReduced: boolean; override: MotionOverride; onLevel: (level: MotionLevel) => void; onResetMotion: () => void;
+};
 
-export function StartGate({ state, loaded, onStart }: Props) {
+export function StartGate({ state, loaded, onStart, theme, onTheme, level, osReduced, override, onLevel, onResetMotion }: Props) {
   const root = useRef<HTMLDivElement>(null), hold = useRef<HTMLButtonElement>(null);
   const live = useRef({ p: 0, holding: false, done: false, raf: 0, last: 0, x: 0, y: 0, loaded });
   const [waiting, setWaiting] = useState(false);
@@ -82,6 +88,12 @@ export function StartGate({ state, loaded, onStart }: Props) {
       <p className="gate-title">{coarse ? "Touch and hold to find the " : "Hold to find the "}<em>angle.</em></p>
       <p className="gate-status" role="status" aria-live="polite">{status}</p>
     </div>
-    <p className="gate-foot">Same problem. Different angle.</p>
+    <div className="gate-bottom">
+      <div className="gate-prefs" role="group" aria-label="Display preferences">
+        <button type="button" className="gate-pref" onClick={onTheme} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}>{theme === "dark" ? "☀ Light theme" : "☾ Dark theme"}</button>
+        <MotionControl level={level} osReduced={osReduced} override={override} onLevel={onLevel} onReset={onResetMotion} />
+      </div>
+      <p className="gate-foot">Same problem. Different angle.</p>
+    </div>
   </div>;
 }

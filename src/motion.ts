@@ -1,54 +1,64 @@
-// Single source of truth for "reduce motion".
-// Effective value = user override (localStorage "khalid-motion": "on" | "off") ?? the OS preference.
-// It also mirrors the result onto <html data-motion="reduced|normal"> so CSS can follow the same decision.
-export type MotionOverride = "on" | "off" | null;
-export type MotionState = { reduced: boolean; osReduced: boolean; override: MotionOverride };
+// Single source of truth for motion.
+//   full   : everything moves, including the 3D scene's own physics and pointer reactions
+//   calm   : the story still moves with scroll, but nothing plays by itself (default when the OS asks for reduced motion)
+//   static : still pictures, no animation
+// Effective level = visitor override ?? device preference. It is mirrored on <html data-motion="full|calm|static">.
+import { readPref, writePref } from "./lib/prefs";
+
+export type MotionLevel = "full" | "calm" | "static";
+export type MotionOverride = MotionLevel | null;
+export type MotionState = { level: MotionLevel; reduced: boolean; staticMode: boolean; osReduced: boolean; override: MotionOverride };
 
 const KEY = "khalid-motion";
 const query = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
 const listeners = new Set<() => void>();
+let fallback = false;
 
-function readOverride(): MotionOverride {
-  try {
-    const value = localStorage.getItem(KEY);
-    return value === "on" || value === "off" ? value : null;
-  } catch {
-    return null;
-  }
+function normalize(value: string | null): MotionOverride {
+  if (value === "full" || value === "on") return "full";
+  if (value === "calm") return "calm";
+  if (value === "static" || value === "off") return "static";
+  return null;
 }
 
 function build(): MotionState {
   const osReduced = !!query?.matches;
-  const override = readOverride();
-  return { reduced: override === "on" ? false : override === "off" ? true : osReduced, osReduced, override };
+  const override = normalize(readPref(KEY));
+  const level: MotionLevel = fallback ? "static" : override ?? (osReduced ? "calm" : "full");
+  return { level, reduced: level !== "full", staticMode: level === "static", osReduced, override };
 }
 
 let state = build();
 
 function publish() {
   const next = build();
-  const changed = next.reduced !== state.reduced || next.osReduced !== state.osReduced || next.override !== state.override;
+  const changed = next.level !== state.level || next.osReduced !== state.osReduced || next.override !== state.override;
   state = next;
-  document.documentElement.dataset.motion = state.reduced ? "reduced" : "normal";
+  document.documentElement.dataset.motion = state.level;
   if (changed) listeners.forEach(listener => listener());
 }
 
-document.documentElement.dataset.motion = state.reduced ? "reduced" : "normal";
+document.documentElement.dataset.motion = state.level;
 query?.addEventListener("change", publish);
 addEventListener("storage", event => { if (event.key === KEY) publish(); });
 
 export const motion = {
   get: () => state,
+  /** True for calm and static: no autonomous motion. */
   isReduced: () => state.reduced,
+  isStatic: () => state.staticMode,
   subscribe(listener: () => void) {
     listeners.add(listener);
     return () => { listeners.delete(listener); };
   },
   setOverride(value: MotionOverride) {
-    try {
-      if (value) localStorage.setItem(KEY, value);
-      else localStorage.removeItem(KEY);
-    } catch { /* Session-only: the choice still applies until reload. */ }
+    writePref(KEY, value);
+    publish();
+  },
+  /** Used when WebGL cannot start: switches to the still-picture layout without saving anything. */
+  setFallback(value: boolean) {
+    if (fallback === value) return;
+    fallback = value;
     publish();
   },
 };

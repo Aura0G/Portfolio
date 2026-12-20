@@ -6,12 +6,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#F4EFE4" />
     <script>
-      /* Set the motion preference before first paint (mirrors src/motion.ts). */
+      /* Apply saved theme and motion before first paint (mirrors src/theme.ts and src/motion.ts). */
       try {
-        var o = localStorage.getItem("khalid-motion");
-        var r = o === "on" ? false : o === "off" ? true : matchMedia("(prefers-reduced-motion: reduce)").matches;
-        document.documentElement.dataset.motion = r ? "reduced" : "normal";
-      } catch (e) { document.documentElement.dataset.motion = "normal"; }
+        var read = function (k) {
+          var v = null;
+          try { v = localStorage.getItem(k); } catch (e) {}
+          if (!v) { var m = document.cookie.match(new RegExp("(?:^|; )" + k + "=([^;]*)")); v = m ? decodeURIComponent(m[1]) : null; }
+          return v;
+        };
+        var t = read("khalid-theme");
+        if (t !== "dark" && t !== "light") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = t;
+        var o = read("khalid-motion");
+        var l = o === "full" || o === "on" ? "full" : o === "calm" ? "calm" : o === "static" || o === "off" ? "static" : (matchMedia("(prefers-reduced-motion: reduce)").matches ? "calm" : "full");
+        document.documentElement.dataset.motion = l;
+      } catch (e) { document.documentElement.dataset.motion = "full"; }
     </script>
     <meta
       name="description"

@@ -8,7 +8,11 @@ import { motion } from "./motion";
 import { useMotionState } from "./hooks/useMotionState";
 import { readableBrand } from "./lib/contrast";
 import { StartGate } from "./components/StartGate";
-import { ScrollRail } from "./components/ScrollRail";
+import { ScrollRail, RAIL_SECTIONS } from "./components/ScrollRail";
+import { SceneArt } from "./components/SceneArt";
+import { MotionControl } from "./components/MotionControl";
+import { initialTheme, savedTheme, saveTheme, type Theme } from "./theme";
+import type { MotionLevel } from "./motion";
 import type { StageInput } from "./staircase";
 import "./portfolio.css";
 
@@ -17,9 +21,13 @@ const reduce = () => motion.isReduced();
 const fine = () => matchMedia("(hover: hover) and (pointer: fine)").matches && !reduce();
 const formEndpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT;
 const contactEmail = import.meta.env.VITE_CONTACT_EMAIL ?? person.contactEmail;
+function initialGate(): "open" | "closed" {
+  try { if (sessionStorage.getItem("khalid-gate") || new URLSearchParams(location.search).has("skip")) return "closed"; } catch { return "closed"; }
+  return "open";
+}
 const beats = [
-  { name: "Look", at: .40, copy: "Step back until I can see the whole problem, not just the symptom you came in with." },
-  { name: "Turn", at: .50, copy: "Move around it. Question what everyone assumed. Find the angle where the mess lines up." },
+  { name: "Look", at: .40, copy: "Step back until I can see the whole problem, not just the symptom you walked in with." },
+  { name: "Turn", at: .50, copy: "Walk around it. Question what everyone assumed. Stop where the mess lines up." },
   { name: "Build", at: .615, copy: "Ship the simple answer, from database to design, so it feels obvious in hindsight." },
 ];
 const process = [
@@ -194,10 +202,10 @@ function StackSection({ theme }: { theme: string }) {
     return () => document.removeEventListener("keydown", close);
   }, [openName]);
 
-  const renderGroup = (title: string, tier: StackEntry["tier"]) => {
+  const renderGroup = (title: string, blurb: string, tier: StackEntry["tier"]) => {
     const entries = stackEntries.filter(entry => entry.tier === tier);
     return <section className="stack-group" aria-labelledby={`stack-${tier}`}>
-      <h3 id={`stack-${tier}`} className="stack-group-title">{title}</h3>
+      <div className="stack-group-head"><h3 id={`stack-${tier}`} className="stack-group-title">{title}</h3><p className="stack-group-blurb">{blurb}</p></div>
       <div className="stack-grid">{entries.map((entry, index) => {
         const open = openName === entry.name;
         const panelId = `stack-detail-${entry.iconKey}`;
@@ -222,8 +230,8 @@ function StackSection({ theme }: { theme: string }) {
       <h2 id="stack-title" className="display section-title">Tools with a <em>point.</em></h2>
       <p className="stack-subline">My focus is the modern JavaScript stack: React, Next.js, TypeScript and Node. I’m now moving toward 3D on the web.</p>
       <div className="stack-groups">
-        {renderGroup("I build with", "build")}
-        {renderGroup("Where I’m heading", "heading")}
+        {renderGroup("I build with", "The tools I use to ship real work.", "build")}
+        {renderGroup("Where I’m heading", "What I’m learning next, on the way to 3D on the web.", "heading")}
       </div>
       {detail && <div id={`stack-detail-${detail.iconKey}`} className="stack-detail" role="region" aria-live="polite">
         <p className="label">{detail.name}</p>
@@ -255,7 +263,7 @@ function Poster() {
   }), [count]);
   return <svg className="stage-poster" viewBox="0 0 460 510" aria-hidden="true" fill="none">
     <g className="poster-tangle" stroke="currentColor" strokeWidth="1.25" vectorEffect="non-scaling-stroke">{curves.map((d, i) => <path key={i} d={d} opacity={.25 + (i % 5) * .1125} />)}</g>
-    <g className="poster-rings" stroke="var(--accent)">{Array.from({ length: count }, (_, i) => <circle key={i} cx="230" cy="255" r={64 + (97 / (count - 1)) * i} />)}<circle cx="230" cy="255" r="4" fill="var(--accent)" /></g>
+
   </svg>;
 }
 
@@ -263,18 +271,15 @@ export default function App() {
   const narrative = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), marker = useRef<HTMLButtonElement>(null);
   const contactHeading = useRef<HTMLHeadingElement>(null), firstContactInput = useRef<HTMLInputElement>(null);
   const meter = useRef<HTMLSpanElement>(null), message = useRef<HTMLSpanElement>(null);
-  const input = useRef<StageInput>({ progress: 0, yaw: 0, pitch: 0, px: 0, py: 0, preview: 0, sceneTextHeight: 0 });
+  const input = useRef<StageInput>({ progress: 0, yaw: 0, pitch: 0, px: 0, py: 0, preview: 0, sceneTextHeight: 0, intro: initialGate() === "open" ? "hold" : "off", introStart: 0 });
   const engine = useRef<{ wake: () => void; dispose: () => void } | null>(null);
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const raf = useRef(0), armed = useRef(true), themeChosen = useRef(false);
   const [chapter, setChapter] = useState(0), [beat, setBeat] = useState(0);
   const [ready, setReady] = useState(false);
-  const { reduced: staticMode, osReduced, override: motionOverride } = useMotionState();
+  const { level, staticMode, osReduced, override: motionOverride } = useMotionState();
   const [chipDismissed, setChipDismissed] = useState(false);
-  const [gate, setGate] = useState<"open" | "closing" | "closed">(() => {
-    try { if (motion.isReduced() || sessionStorage.getItem("khalid-gate") || new URLSearchParams(location.search).has("skip")) return "closed"; } catch { return "closed"; }
-    return "open";
-  });
+  const [gate, setGate] = useState<"open" | "closing" | "closed">(initialGate);
   const [sceneSettled, setSceneSettled] = useState(false), [fontsReady, setFontsReady] = useState(false);
   useEffect(() => {
     void document.fonts?.ready.then(() => setFontsReady(true));
@@ -290,6 +295,7 @@ export default function App() {
   const startSite = () => {
     try { sessionStorage.setItem("khalid-gate", "1"); } catch { /* The intro simply shows again next visit. */ }
     window.scrollTo(0, 0);
+    input.current.intro = "play"; input.current.introStart = performance.now(); engine.current?.wake();
     setGate("closing");
     window.setTimeout(() => { setGate("closed"); document.getElementById("top")?.focus({ preventScroll: true }); }, 1000);
   };
@@ -298,27 +304,31 @@ export default function App() {
   const [pointActive, setPointActive] = useState(false);
   const [contactCopied, setContactCopied] = useState(false);
   const [story, setStory] = useState<{ project: Project; source: HTMLButtonElement } | null>(null);
-  const [theme, setTheme] = useState(() => {
-    try { const saved = localStorage.getItem("khalid-theme"); if (saved === "dark" || saved === "light") return saved; } catch { /* Session-only fallback */ }
-    return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  });
+  const [theme, setTheme] = useState<Theme>(initialTheme);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#15120E" : "#F4EFE4");
   }, [theme]);
   useEffect(() => {
     const q = matchMedia("(prefers-color-scheme: dark)");
-    const sync = () => { if (themeChosen.current) return; try { if (localStorage.getItem("khalid-theme")) return; } catch { /* Use the OS preference */ } setTheme(q.matches ? "dark" : "light"); };
+    const sync = () => { if (themeChosen.current || savedTheme()) return; setTheme(q.matches ? "dark" : "light"); };
     q.addEventListener("change", sync); return () => q.removeEventListener("change", sync);
   }, []);
+  const toggleTheme = () => {
+    const next: Theme = theme === "dark" ? "light" : "dark";
+    themeChosen.current = true;
+    saveTheme(next);
+    setTheme(next);
+  };
+  const setLevel = (value: MotionLevel) => motion.setOverride(value);
   useEffect(() => {
     if (staticMode || !canvas.current || !marker.current) return;
     let stopped = false;
     const load = () => void import("./staircase").then(({ mountStaircase }) => {
       if (stopped || !canvas.current || !marker.current) return;
-      try { engine.current = mountStaircase(canvas.current, input.current, marker.current); setReady(true); } catch { setReady(false); }
+      try { engine.current = mountStaircase(canvas.current, input.current, marker.current); setReady(true); } catch { setReady(false); motion.setFallback(true); }
       setSceneSettled(true);
-    }).catch(() => { if (!stopped) { setReady(false); setSceneSettled(true); } });
+    }).catch(() => { if (!stopped) { setReady(false); setSceneSettled(true); motion.setFallback(true); } });
     const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { observer.disconnect(); load(); } });
     const node = canvas.current;
     observer.observe(node);
@@ -356,9 +366,10 @@ export default function App() {
       if (activeBeat !== lastBeat) { lastBeat = activeBeat; setBeat(activeBeat); }
       const line = Math.min(innerHeight * .4, 240);
       const passed = (id: string) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= line;
-      const pointActive = staticMode || (p >= .6 && activeBeat === 2 && !passed("work"));
+      const pointActive = !staticMode && p >= .6 && activeBeat === 2 && !passed("work");
       if (pointActive !== lastPointActive) { lastPointActive = pointActive; setPointActive(pointActive); }
-      const chapter = passed("contact") ? 5 : passed("about") ? 4 : passed("work") ? 3 : staticMode ? (passed("how") ? 2 : passed("why") ? 1 : 0) : p < .15 ? 0 : p < .35 ? 1 : 2;
+      const atBottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 6;
+      const chapter = atBottom || passed("contact") ? 5 : passed("about") ? 4 : passed("work") ? 3 : staticMode ? (passed("how") ? 2 : passed("why") ? 1 : 0) : p < .15 ? 0 : p < .35 ? 1 : 2;
       if (chapter !== lastChapter) { lastChapter = chapter; setChapter(chapter); }
       const max = document.documentElement.scrollHeight - innerHeight;
       if (meter.current) meter.current.style.transform = `scaleX(${max ? clamp(scrollY / max) : 0})`;
@@ -375,13 +386,13 @@ export default function App() {
     target?.focus({ preventScroll: true });
   };
   const jump = (at: number) => {
-    if (reduce() || !stage.current || !narrative.current) { setBeat(at < .45 ? 0 : at < .55 ? 1 : 2); return; }
+    if (motion.isStatic() || !stage.current || !narrative.current) { setBeat(at < .45 ? 0 : at < .55 ? 1 : 2); return; }
     const r = narrative.current.getBoundingClientRect();
     window.scrollTo({ top: Math.ceil(scrollY + r.top + (r.height - stage.current.clientHeight) * (at / .685)), behavior: "smooth" });
   };
   const nav = (id: string) => (e: MouseEvent<HTMLAnchorElement>) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); to(id); };
   const goTop = () => { window.scrollTo({ top: 0, behavior: reduce() ? "instant" : "smooth" }); document.getElementById("top")?.focus({ preventScroll: true }); };
-  const railJump = (index: number) => { if (index === 0) goTop(); else if (index === 1) jump(.46); else to(["work", "about", "contact"][index - 2], true); };
+  const railJump = (index: number) => { if (index === 0) goTop(); else if (index === 1) { if (staticMode) to("why", true); else jump(.46); } else to(RAIL_SECTIONS[index].id ?? "top", true); };
   const pointToContact = () => {
     const contact = document.getElementById("contact");
     if (!contact) return;
@@ -448,18 +459,13 @@ export default function App() {
     }
   };
   return <>
-    <div className="page" inert={gate === "open"}>
+    <div className="page" data-gate={gate} inert={gate === "open"}>
     <header className="topbar">
       <div className="shell header-inner">
         <a className="wordmark underline-link" href="#top" onClick={nav("top")}><span className="brand-icon" aria-hidden="true">↳</span> Khalid<span className="brand-period">.</span></a>
         {chapter !== 0 && <nav className="mini-nav" aria-label="Portfolio sections">{[["work", "Work", 3], ["about", "About", 4], ["contact", "Contact", 5]].map(([id, text, active]) => <a key={id} href={`#${id}`} onClick={nav(String(id))} aria-current={chapter === active ? "location" : undefined} className="underline-link">{text}</a>)}</nav>}
         <div className="header-actions">
-          <button className="theme-button" aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} onClick={() => {
-            const next = theme === "dark" ? "light" : "dark";
-            themeChosen.current = true;
-            try { localStorage.setItem("khalid-theme", next); } catch { /* Session-only fallback */ }
-            setTheme(next);
-          }} {...magnetic}>{theme === "dark" ? <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2"/></svg> : <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M20 15.2A8.7 8.7 0 0 1 8.8 4 8.7 8.7 0 1 0 20 15.2Z"/></svg>}</button>
+          <button className="theme-button" aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} onClick={toggleTheme} {...magnetic}>{theme === "dark" ? <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2"/></svg> : <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M20 15.2A8.7 8.7 0 0 1 8.8 4 8.7 8.7 0 1 0 20 15.2Z"/></svg>}</button>
           <a className="talk underline-link" href="#contact" onClick={nav("contact")}>Let’s talk <span aria-hidden="true">↗</span></a>
         </div>
       </div>
@@ -481,16 +487,18 @@ export default function App() {
           <button type="button" className="point-link" ref={marker} aria-label="Your point: show me your tangle" disabled={!pointActive} inert={!pointActive} onClick={pointToContact}><span className="point-dot" aria-hidden="true" /></button>
           <section className={`shell scene hero ${chapter === 0 ? "active" : ""}`} inert={!staticMode && chapter !== 0} aria-label="Introduction">
             <div className="hero-copy">
-              <p className="hero-identity"><span>Hi, I’m </span><strong>{person.full}</strong><span>, a {person.role.toLowerCase()}</span></p>
+              <p className="hero-identity"><span>Hi, I’m </span><strong>{person.full.split(" ")[0]}</strong><span aria-hidden="true">.</span></p>
               <h1 className="display"><span>Same</span><span>problem.</span><span>Different</span><span><em>angle.</em></span></h1>
-              <p className="hero-deck">I turn messy problems into simple products.</p>
+              <p className="hero-deck"><strong>{person.role}.</strong> I turn messy problems into simple products.</p>
               <div className="flex flex-wrap gap-2.5"><a href="#how" onClick={nav("how")} className="btn primary" {...magnetic}>How I work <span aria-hidden="true">↗</span></a><button className="btn secondary" {...magnetic} onClick={() => preview(true)}>Find the angle <span aria-hidden="true">↻</span></button></div>
-              {osReduced && motionOverride === null && !chipDismissed && <p className="motion-chip" role="status"><span>Animations are reduced on your device.</span><button type="button" className="underline-link" onClick={() => motion.setOverride("on")}>Turn on motion</button><button type="button" className="motion-chip-close" aria-label="Dismiss this message" onClick={() => setChipDismissed(true)}>×</button></p>}
+              {gate === "closed" && osReduced && motionOverride === null && !chipDismissed && <p className="motion-chip" role="status"><span>Your device asks for less motion, so the story is in Calm mode.</span><button type="button" className="underline-link" onClick={() => motion.setOverride("full")}>Switch to full motion</button><button type="button" className="motion-chip-close" aria-label="Dismiss this message" onClick={() => setChipDismissed(true)}>×</button></p>}
               <div className="hero-utility"><button className="underline-link" onClick={() => to("about")}>Skip the intro <span aria-hidden="true">↓</span></button><span ref={message} aria-live="polite" className="angle-message" /></div>
             </div>
+            {staticMode && <SceneArt kind="tangle" />}
           </section>
           <section id="why" className={`shell scene why ${chapter === 1 ? "active" : ""}`} inert={!staticMode && chapter !== 1}>
-            <div className="why-copy paper-copy"><h2 className="display">Most problems aren’t hard. They’re just seen from the <em>wrong side.</em></h2><p>I don’t think problems are hard so much as badly framed. Change where you stand and the solution gets simpler, faster, and cheaper to build.</p></div>
+            <div className="why-copy paper-copy"><h2 className="display">Most problems aren’t hard. They’re just seen from the <em>wrong side.</em></h2><p><strong>I don’t think problems are hard.</strong> I think they’re badly framed. Change where you stand and the solution gets simpler, faster, and cheaper to build. That’s most of the job.</p></div>
+            {staticMode && <SceneArt kind="loosen" />}
           </section>
           <section id="how" className={`shell scene how ${chapter === 2 ? "active" : ""}`} inert={!staticMode && chapter !== 2}>
             <a className="how-contact-link" href="#contact" onClick={nav("contact")}>Show me your tangle <span aria-hidden="true">↓</span></a>
@@ -499,6 +507,7 @@ export default function App() {
               <div className="beats" role="group" aria-label="Look, Turn, Build">{beats.map((item, i) => <button key={item.name} type="button" className={`beat ${beat === i ? "current" : ""}`} aria-pressed={beat === i} onClick={() => { setBeat(i); jump(item.at); }} {...magnetic}><span className="label">0{i+1}</span><strong>{item.name}</strong></button>)}</div>
               <p className="beat-copy" aria-live="polite">{beats[beat].copy}</p>
             </div>
+            {staticMode && <SceneArt kind={beat === 0 ? "stairs" : beat === 1 ? "turn" : "ring"} />}
           </section>
         </div>
       </div>
@@ -511,7 +520,7 @@ export default function App() {
           <div><p className="label">About</p><h2 className="display section-title">The person behind the <em>turn.</em></h2><p className="body-copy">I’m {person.full}, a full-stack developer based in Ethiopia. I’ve spent 2+ years learning and working across design and development, turning messy ideas into practical, well-crafted products.</p><p className="body-copy mt-6">My foundations come from hands-on learning through freeCodeCamp and The Odin Project, strengthened by real UI/UX design work in Figma. Tell me what’s tangled.</p><a className="btn secondary mt-6" href="https://github.com/Aura0G" target="_blank" rel="noreferrer">View GitHub <span aria-hidden="true">↗</span></a></div>
         </div>
       </Glow>
-      <section className="process-strip"><div className="shell process-inner"><h2 className="display section-title">How we’d work together</h2><ol>{process.map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ol></div></section>
+      <section id="process" tabIndex={-1} className="process-strip"><div className="shell process-inner"><h2 className="display section-title">How we’d work together</h2><ol>{process.map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ol></div></section>
       <StackSection theme={theme} />
       <Glow id="contact">
         <div className="shell section-block contact-layout">
@@ -527,10 +536,10 @@ export default function App() {
         </div>
       </Glow>
     </main>
-    <footer><div className="shell footer-inner"><span className="label">© {new Date().getFullYear()} {person.full}</span><span>Same problem. Different angle.</span><span className="footer-motion"><button type="button" className="underline-link" aria-pressed={!staticMode} onClick={() => motion.setOverride(staticMode ? "on" : "off")}>Motion: {staticMode ? "reduced" : "on"}</button>{motionOverride !== null && <button type="button" className="underline-link" onClick={() => motion.setOverride(null)}>Use device setting</button>}</span></div></footer>
+    <footer><div className="shell footer-inner"><span className="label">© {new Date().getFullYear()} {person.full}</span><span>Same problem. Different angle.</span><MotionControl level={level} osReduced={osReduced} override={motionOverride} onLevel={setLevel} onReset={() => motion.setOverride(null)} /></div></footer>
     {story && <Story {...story} close={() => setStory(null)} />}
     <ScrollRail chapter={chapter} onJump={railJump} onTop={goTop} />
     </div>
-    {gate !== "closed" && <StartGate state={gate} loaded={(sceneSettled || staticMode) && fontsReady} onStart={startSite} />}
+    {gate !== "closed" && <StartGate state={gate} loaded={(sceneSettled || staticMode) && fontsReady} onStart={startSite} theme={theme} onTheme={toggleTheme} level={level} osReduced={osReduced} override={motionOverride} onLevel={setLevel} onResetMotion={() => motion.setOverride(null)} />}
   </>;
 }

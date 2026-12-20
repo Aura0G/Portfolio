@@ -11,4 +11,4 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
 );
 
 // Start downloading the 3D scene immediately so the start gate has something real to wait for.
-if (!motion.isReduced()) void import("./staircase");
+if (!motion.isStatic()) void import("./staircase");

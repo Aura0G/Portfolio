@@ -7,7 +7,7 @@ import { motion } from "./motion";
 
 export const clamp = (n: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
 const smooth = (n: number) => { const t = clamp(n); return t * t * (3 - 2 * t); };
-export type StageInput = { progress: number; yaw: number; pitch: number; px: number; py: number; preview: number; sceneTextHeight: number };
+export type StageInput = { progress: number; yaw: number; pitch: number; px: number; py: number; preview: number; sceneTextHeight: number; intro: "off" | "hold" | "play"; introStart: number };
 
 export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, marker: HTMLElement) {
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
@@ -99,7 +99,7 @@ export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, mar
     return new T.Vector3(Math.cos(angle) * radius, 10 - t * 20, Math.sin(angle) * radius);
   }));
   const axis = new T.Vector3(0, -14, .001), target = new T.Vector3(), vector = new T.Vector3();
-  let visible = false, frame = 0, lastProgress = input.progress, disposed = false;
+  let visible = false, frame = 0, lastProgress = input.progress, disposed = false, sx = 0, sy = 0;
   let accumulator = 0, lastTime = performance.now(), slowFrames = 0, pointerTemporarilyOff = false;
   let simEnergy = 0, idle = true, degraded = false, goodStreak = 0, recoveries = 0;
   const frameTimes: number[] = [];
@@ -193,13 +193,24 @@ export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, mar
   function draw(time: number) {
     frame = 0;
     if (disposed || !visible || document.hidden) return;
-    lastProgress += (input.progress - lastProgress) * .08;
+    const dtSmooth = Math.min((time - lastTime) / 1000, .05);
+    lastProgress += (input.progress - lastProgress) * (1 - Math.exp(-dtSmooth * 5));
+    sx += (input.px - sx) * (1 - Math.exp(-dtSmooth * 9));
+    sy += (input.py - sy) * (1 - Math.exp(-dtSmooth * 9));
     if (Math.abs(input.progress - lastProgress) < .00035) lastProgress = input.progress;
     const p = lastProgress, hero = p < .15;
     const elapsed = hero && input.preview ? time - input.preview : -1;
     const preview = elapsed < 0 ? 0 : elapsed < 700 ? smooth(elapsed / 700) :
       elapsed < 1600 ? 1 : 1 - smooth((elapsed - 1600) / 700);
-    const resolve = Math.max(smooth((p - .41) / .205), preview);
+    // Start-gate continuity: the scene waits resolved (the ring you just formed), then unravels into the tangle as the page opens.
+    let intro = 0;
+    if (input.intro === "hold") intro = 1;
+    else if (input.intro === "play") {
+      const t = clamp((time - input.introStart - 150) / 2400);
+      intro = 1 - smooth(t);
+      if (t >= 1) input.intro = "off";
+    }
+    const resolve = Math.max(smooth((p - .41) / .205), preview, intro);
     const swing = smooth((p - .405) / .21);
     const project = Math.max(smooth((swing - .65) / .35), preview);
     stepMaterial.color.copy(ink).lerp(accent, resolve);
@@ -208,8 +219,8 @@ export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, mar
     dot.visible = resolve > .985 && swing > .98;
     orbit.getPoint(clamp(p / .615), camera.position);
     if (hero) {
-      camera.position.applyAxisAngle(T.Object3D.DEFAULT_UP, (input.yaw + input.px * 3) * Math.PI / 180);
-      camera.position.y += (input.pitch + input.py * 3) * .105;
+      camera.position.applyAxisAngle(T.Object3D.DEFAULT_UP, (input.yaw + sx * 3) * Math.PI / 180);
+      camera.position.y += (input.pitch + sy * 3) * .105;
       camera.position.lerp(vector.set(0, 14, .001), preview);
     }
     camera.position.lerp(axis, swing);
@@ -263,7 +274,7 @@ export function mountStaircase(canvas: HTMLCanvasElement, input: StageInput, mar
     if (import.meta.env.DEV && frameTimes.length === 30) console.debug(`[staircase] sim frame ${frameCost.toFixed(2)}ms`);
     marker.style.opacity = dot.visible ? "1" : "0";
     marker.inert = !dot.visible;
-    const settling = resolve < .985 || simEnergy > 1e-9;
+    const settling = resolve < .985 || simEnergy > 1e-9 || input.intro === "play" || Math.abs(input.px - sx) > .002 || Math.abs(input.py - sy) > .002;
     if (settling || lastProgress !== input.progress || (elapsed >= 0 && elapsed < 2300)) wake();
     else idle = true;
   }
