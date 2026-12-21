@@ -10,6 +10,7 @@ import { readableBrand } from "./lib/contrast";
 import { StartGate } from "./components/StartGate";
 import { ScrollRail, RAIL_SECTIONS } from "./components/ScrollRail";
 import { SceneArt } from "./components/SceneArt";
+import { Portrait } from "./components/Portrait";
 import { MotionControl } from "./components/MotionControl";
 import { initialTheme, savedTheme, saveTheme, type Theme } from "./theme";
 import type { MotionLevel } from "./motion";
@@ -460,6 +461,7 @@ export default function App() {
   };
   return <>
     <div className="page" data-gate={gate} inert={gate === "open"}>
+    <a className="skip-link" href="#work" onClick={nav("work")}>Skip to my work</a>
     <header className="topbar">
       <div className="shell header-inner">
         <a className="wordmark underline-link" href="#top" onClick={nav("top")}><span className="brand-icon" aria-hidden="true">↳</span> Khalid<span className="brand-period">.</span></a>
@@ -492,7 +494,7 @@ export default function App() {
               <p className="hero-deck"><strong>{person.role}.</strong> I turn messy problems into simple products.</p>
               <div className="flex flex-wrap gap-2.5"><a href="#how" onClick={nav("how")} className="btn primary" {...magnetic}>How I work <span aria-hidden="true">↗</span></a><button className="btn secondary" {...magnetic} onClick={() => preview(true)}>Find the angle <span aria-hidden="true">↻</span></button></div>
               {gate === "closed" && osReduced && motionOverride === null && !chipDismissed && <p className="motion-chip" role="status"><span>Your device asks for less motion, so the story is in Calm mode.</span><button type="button" className="underline-link" onClick={() => motion.setOverride("full")}>Switch to full motion</button><button type="button" className="motion-chip-close" aria-label="Dismiss this message" onClick={() => setChipDismissed(true)}>×</button></p>}
-              <div className="hero-utility"><button className="underline-link" onClick={() => to("about")}>Skip the intro <span aria-hidden="true">↓</span></button><span ref={message} aria-live="polite" className="angle-message" /></div>
+              <div className="hero-utility"><button className="underline-link" onClick={() => to("work", true)}>Skip to my work <span aria-hidden="true">↓</span></button><span ref={message} aria-live="polite" className="angle-message" /></div>
             </div>
             {staticMode && <SceneArt kind="tangle" />}
           </section>
@@ -522,6 +524,7 @@ export default function App() {
       <Glow id="about" className="about-section">
         <div className="shell section-block about-layout">
           <div><p className="label">About</p><h2 className="display section-title">The person behind the <em>turn.</em></h2><p className="body-copy">I’m {person.full}, a full-stack developer and UI/UX designer based in Ethiopia. I’ve spent 2+ years learning and working across design and development, turning messy ideas into practical, well-crafted products.</p><p className="body-copy mt-6">My foundations come from hands-on learning through freeCodeCamp and The Odin Project, strengthened by real UI/UX design work in Figma. Tell me what’s tangled.</p><a className="btn secondary mt-6" href="https://github.com/Aura0G" target="_blank" rel="noreferrer">View GitHub <span aria-hidden="true">↗</span></a></div>
+          <Portrait />
         </div>
       </Glow>
       <section id="process" tabIndex={-1} className="process-strip"><div className="shell process-inner"><h2 className="display section-title">How we’d work together</h2><ol>{process.map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ol></div></section>

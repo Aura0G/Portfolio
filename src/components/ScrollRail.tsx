@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type PointerEvent } from "react";
 import { pickActive } from "../lib/sections";
 
 /** Page order. Entries 0 and 1 are driven by the pinned 3D story; the rest are real sections found by id. */
@@ -12,12 +12,17 @@ export const RAIL_SECTIONS: { label: string; short: string; id?: string }[] = [
   { label: "Contact", short: "Contact", id: "contact" },
 ];
 const CIRCLE = 131.95; // circumference of r = 21
+const DWELL_MS = 900;  // how long the pointer must rest on the rail before it wakes up
+const LEAVE_MS = 450;
 
-/** A bottom navigation bar: numbers by default, the current section opens up to show its name. The ring shows scroll progress. */
+/**
+ * A slim rail on the right edge. Asleep it is only dots and a progress ring; it wakes after a long hover
+ * (or on keyboard focus, or a tap on touch screens) into a numbered nav bar where the current section shows its name.
+ */
 export function ScrollRail({ chapter, onJump, onTop }: { chapter: number; onJump: (index: number) => void; onTop: () => void }) {
   const root = useRef<HTMLElement>(null), percent = useRef<HTMLSpanElement>(null);
-  const chapterRef = useRef(chapter), refresh = useRef<() => void>(() => {});
-  const [active, setActive] = useState(0);
+  const chapterRef = useRef(chapter), refresh = useRef<() => void>(() => {}), timer = useRef(0), pointerKind = useRef("mouse");
+  const [active, setActive] = useState(0), [awake, setAwake] = useState(false);
   chapterRef.current = chapter;
 
   useEffect(() => {
@@ -48,18 +53,42 @@ export function ScrollRail({ chapter, onJump, onTop }: { chapter: number; onJump
 
   useEffect(() => { refresh.current(); }, [chapter]); // Re-evaluate when the pinned story changes chapter.
 
-  return <nav className="dock" ref={root} data-visible="false" aria-label="Page sections">
-    <button type="button" className="dock-ring" onClick={onTop} aria-label="Back to top">
-      <svg viewBox="0 0 46 46" aria-hidden="true"><circle className="dock-ring-track" cx="23" cy="23" r="21" /><circle className="dock-ring-fill" cx="23" cy="23" r="21" style={{ strokeDasharray: CIRCLE }} /></svg>
-      <span className="dock-percent" ref={percent} aria-hidden="true">0%</span>
-    </button>
-    <ol className="dock-items">
+  useEffect(() => {
+    if (!awake) return;
+    const outside = (event: Event) => { if (!root.current?.contains(event.target as Node)) setAwake(false); };
+    const key = (event: KeyboardEvent) => { if (event.key === "Escape") setAwake(false); };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", key);
+    return () => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", key); };
+  }, [awake]);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const later = (value: boolean, delay: number) => { window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setAwake(value), delay); };
+  const focusIn = (event: FocusEvent<HTMLElement>) => { if ((event.target as HTMLElement).matches(":focus-visible")) { window.clearTimeout(timer.current); setAwake(true); } };
+  const focusOut = (event: FocusEvent<HTMLElement>) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setAwake(false); };
+  const track = (event: PointerEvent<HTMLElement>) => { pointerKind.current = event.pointerType; };
+
+  return <nav className="rail" ref={root} data-visible="false" data-awake={awake} aria-label="Page sections"
+    onPointerEnter={event => { track(event); if (event.pointerType === "mouse") later(true, DWELL_MS); }}
+    onPointerLeave={event => { if (event.pointerType === "mouse") later(false, LEAVE_MS); }}
+    onPointerDown={track}
+    onClick={() => { if (!awake && pointerKind.current !== "mouse") setAwake(true); }}
+    onFocus={focusIn} onBlur={focusOut}>
+    <ol className="rail-items">
       {RAIL_SECTIONS.map((section, index) => <li key={section.label}>
-        <button type="button" className="dock-item" aria-current={index === active ? "true" : undefined} aria-label={section.label} title={section.label} onClick={() => onJump(index)}>
-          <span className="dock-num" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-          <span className="dock-label" aria-hidden="true"><span className="dock-full">{section.label}</span><span className="dock-short">{section.short}</span></span>
+        <button type="button" className="rail-item" aria-current={index === active ? "true" : undefined} aria-label={section.label} title={section.label}
+          onClick={event => { event.stopPropagation(); onJump(index); setAwake(false); }}>
+          <span className="rail-label" aria-hidden="true"><span className="rail-full">{section.label}</span><span className="rail-short">{section.short}</span></span>
+          <span className="rail-num" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+          <span className="rail-dot" aria-hidden="true" />
         </button>
       </li>)}
     </ol>
+    <button type="button" className="rail-ring" aria-label="Back to top"
+      onClick={event => { if (!awake && pointerKind.current !== "mouse") return; event.stopPropagation(); onTop(); setAwake(false); }}>
+      <svg viewBox="0 0 46 46" aria-hidden="true"><circle className="rail-ring-track" cx="23" cy="23" r="21" /><circle className="rail-ring-fill" cx="23" cy="23" r="21" style={{ strokeDasharray: CIRCLE }} /></svg>
+      <span className="rail-percent" ref={percent} aria-hidden="true">0%</span>
+    </button>
   </nav>;
 }

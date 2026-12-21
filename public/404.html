@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>This angle doesn’t exist | Khalid Ahmed</title>
+  <link rel="icon" href="/angle.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
+  <style>
+    :root { --paper: #F4EFE4; --ink: #17140F; --soft: rgba(23,20,15,.8); --accent: #2432F0; --hairline: rgba(23,20,15,.16); color-scheme: light; }
+    @media (prefers-color-scheme: dark) { :root { --paper: #15120E; --ink: #F4EFE4; --soft: rgba(244,239,228,.8); --accent: #8E9AFF; --hairline: rgba(244,239,228,.2); color-scheme: dark; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 24px; background: var(--paper); color: var(--ink); font-family: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif; }
+    main { width: min(720px, 100%); }
+    svg { width: clamp(120px, 28vw, 200px); height: auto; display: block; margin-bottom: 28px; }
+    h1 { margin: 0 0 16px; font-size: clamp(44px, 9vw, 88px); font-weight: 800; line-height: .95; letter-spacing: -.05em; text-wrap: balance; }
+    h1 em { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; color: var(--accent); }
+    p { margin: 0 0 28px; max-width: 34ch; font-size: clamp(18px, 2.4vw, 24px); line-height: 1.4; color: var(--soft); }
+    a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: var(--ink); color: var(--paper); font-weight: 700; text-decoration: none; transition: background-color .2s; }
+    a:hover { background: var(--accent); color: #fff; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main>
+    <svg viewBox="0 0 200 200" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.25">
+      <g opacity=".5">
+        <ellipse cx="100" cy="100" rx="84" ry="30" transform="rotate(-70 100 100)" /><ellipse cx="100" cy="100" rx="84" ry="42" transform="rotate(-35 100 100)" />
+        <ellipse cx="100" cy="100" rx="84" ry="55" transform="rotate(10 100 100)" /><ellipse cx="100" cy="100" rx="84" ry="36" transform="rotate(48 100 100)" />
+      </g>
+      <circle cx="100" cy="100" r="5" fill="var(--accent)" stroke="none" />
+    </svg>
+    <h1>This angle <em>doesn’t exist.</em></h1>
+    <p>The page you were looking for isn’t here. The rest of the story is, though.</p>
+    <a href="/">Back to the start</a>
+  </main>
+</body>
+</html>
